@@ -1,0 +1,123 @@
+// server/prisma/schema.prisma
+// SQLite-compatible schema (no Prisma enums, no Json scalar)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  refreshTokenHash String?
+  displayName  String?
+  avatar       String?
+  createdAt    DateTime @default(now())
+
+  roomsAdmin   Room[]   @relation("RoomAdmin")
+  memberships  RoomMember[]
+  chatMessages ChatMessage[]
+  winRecords   WinRecord[]
+}
+
+model Room {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  // String values: "LOBBY" | "TICKET_SELECT" | "IN_GAME" | "ENDED"
+  status       String   @default("LOBBY")
+  // JSON string payload for room settings
+  settingsJson String   @default("{}")
+  createdAt    DateTime @default(now())
+
+  adminUserId  String
+  adminUser    User     @relation("RoomAdmin", fields: [adminUserId], references: [id])
+
+  members      RoomMember[]
+  tickets      Ticket[]
+  gameState    GameState?
+  chatMessages ChatMessage[]
+  winRecords   WinRecord[]
+}
+
+model RoomMember {
+  roomId         String
+  userId         String
+  // String values: "ADMIN" | "PLAYER"
+  role           String   @default("PLAYER")
+  joinedAt       DateTime @default(now())
+  lastSeenAt     DateTime @default(now())
+  // String values: "IN_LOBBY" | "SELECTING_TICKET" | "TICKET_LOCKED_WAITING" | "IN_GAME" | "CLAIMED_BINGO" | "WINNER" | "DISCONNECTED" | "IDLE"
+  activityStatus String   @default("IN_LOBBY")
+  lockedTicketId String?
+
+  room           Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([roomId, userId])
+  @@index([userId])
+  @@index([roomId])
+}
+
+model Ticket {
+  id             String   @id @default(cuid())
+  roomId         String
+  index          Int
+  // JSON string payload for the ticket numbers
+  dataJson       String
+  lockedByUserId String?
+  lockedAt       DateTime?
+
+  room           Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, index])
+  @@index([roomId])
+}
+
+model GameState {
+  roomId           String   @id
+  startedAt        DateTime?
+  drawnNumbersJson String   @default("[]")
+  winnersJson      String   @default("[]")
+  winnerUserId     String?
+  endedAt          DateTime?
+
+  room             Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@index([winnerUserId])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  roomId    String
+  userId    String?
+  // String values: "text" | "emoji" | "sticker" | "system"
+  type      String
+  content   String
+  createdAt DateTime @default(now())
+
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([roomId, createdAt])
+}
+
+model WinRecord {
+  id        String   @id @default(cuid())
+  roomId    String
+  userId    String
+  // String values depend on your rules, e.g. "1_ROW" | "2_ROWS" | "FULL_HOUSE"
+  rule      String
+  createdAt DateTime @default(now())
+
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([roomId, createdAt])
+}

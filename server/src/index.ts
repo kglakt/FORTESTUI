@@ -1,0 +1,47 @@
+import http from "http";
+import express from "express";
+import cors from "cors";
+import path from "path";
+import { env } from "./env.js";
+import authRoutes from "./auth/routes.js";
+import leaderboardRoutes from "./http/leaderboard.js";
+import uploadRoutes from "./upload.js";
+import { createIo } from "./socket/io.js";
+import { registerSocketHandlers } from "./socket/handlers.js";
+
+const app = express();
+
+app.use(cors({ origin: true, credentials: true })); // Allow all origins for debugging
+app.use(express.json({ limit: "10mb" }));
+
+// Serve uploads statically
+app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+
+app.get("/health", (_req, res) => res.json({ ok: true }));
+
+app.use((req, res, next) => {
+    console.log(`[HTTP] ${req.method} ${req.url}`);
+    next();
+});
+
+app.use("/auth", authRoutes);
+app.use("/leaderboard", leaderboardRoutes);
+app.use("/upload", uploadRoutes);
+
+process.on("uncaughtException", (err) => {
+    console.error("Uncaught Exception:", err);
+});
+
+process.on("unhandledRejection", (reason, promise) => {
+    console.error("Unhandled Rejection at:", promise, "reason:", reason);
+});
+
+const server = http.createServer(app);
+
+const io = createIo(server);
+registerSocketHandlers(io);
+
+server.listen(env.PORT, "0.0.0.0", () => {
+    console.log(`Server listening on port ${env.PORT} (0.0.0.0)`);
+    console.log("READY");
+});

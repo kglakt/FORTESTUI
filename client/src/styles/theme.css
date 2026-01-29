@@ -1,0 +1,24 @@
+:root {
+    /* Primary: Updated to a deep, sophisticated red/brand color */
+    --kido-red-500: 220 38 38;
+    --kido-red-600: 185 28 28;
+    --kido-red-700: 153 27 27;
+
+    /* Neutral: High lightness, clear whites */
+    --neutral-50: 255 255 255;
+    --neutral-100: 249 250 251;
+    --neutral-200: 243 244 246;
+    --neutral-300: 229 231 235;
+    --neutral-800: 31 41 55;
+    --neutral-900: 17 24 39;
+
+    /* Accent: Playful but controlled */
+    --accent-gold: 251 191 36;
+    --accent-peach: 253 186 116;
+
+    /* Semantic */
+    --semantic-success: 34 197 94;
+    --semantic-warning: 245 158 11;
+    --semantic-error: 239 68 68;
+    --semantic-info: 59 130 246;
+}

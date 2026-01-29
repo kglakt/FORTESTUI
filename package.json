@@ -1,0 +1,15 @@
+{
+    "name": "loto-kido",
+    "private": true,
+    "workspaces": [
+        "client",
+        "server"
+    ],
+    "devDependencies": {
+        "concurrently": "^9.1.2"
+    },
+    "scripts": {
+        "dev": "concurrently \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+        "build": "npm --prefix server run build && npm --prefix client run build"
+    }
+}
