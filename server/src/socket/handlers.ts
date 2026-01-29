@@ -63,7 +63,7 @@ function genTicketNumbers(): number[] {
     // Retry loop to ensure valid layout
     while (!success) {
         layout = Array.from({ length: rows }, () => new Array(cols).fill(0));
-        const currentCounts = [...colCounts];
+        const currentCounts: number[] = [...colCounts];
         let possible = true;
 
         for (let r = 0; r < rows; r++) {
@@ -89,7 +89,7 @@ function genTicketNumbers(): number[] {
             const picked = candidates.slice(0, 5);
             for (const p of picked) {
                 layout[r]![p.idx] = 1;
-                currentCounts[p.idx]--;
+                currentCounts[p.idx]!--;
             }
         }
 
@@ -107,7 +107,7 @@ function genTicketNumbers(): number[] {
     };
 
     for (let c = 0; c < 9; c++) {
-        const rowsWithCol = [];
+        const rowsWithCol: number[] = [];
         for (let r = 0; r < 9; r++) {
             if (layout[r]![c] === 1) rowsWithCol.push(r);
         }
@@ -341,7 +341,7 @@ export function registerSocketHandlers(io: Server) {
             });
         };
 
-        socket.on("create_room", async (payload) => {
+        socket.on("create_room", async (payload: any) => {
             console.log("Receive create_room:", payload);
             const parsed = createRoomSchema.safeParse(payload);
             if (!parsed.success) {
@@ -421,7 +421,7 @@ export function registerSocketHandlers(io: Server) {
             }
         });
 
-        socket.on("join_room", async (payload) => {
+        socket.on("join_room", async (payload: any) => {
             const parsed = joinRoomSchema.safeParse(payload);
             if (!parsed.success) return emitError("join_room", "invalid_input", "Invalid input");
 
@@ -491,7 +491,7 @@ export function registerSocketHandlers(io: Server) {
             await broadcastTickets(roomId);
         });
 
-        socket.on("set_activity_status", async (payload) => {
+        socket.on("set_activity_status", async (payload: any) => {
             if (!socket.data.roomId) return;
             const parsed = setStatusSchema.safeParse(payload);
             if (!parsed.success) return;
@@ -514,7 +514,7 @@ export function registerSocketHandlers(io: Server) {
             await broadcastPlayers(socket.data.roomId);
         });
 
-        socket.on("lock_ticket", async (payload) => {
+        socket.on("lock_ticket", async (payload: any) => {
             if (!socket.data.roomId) return;
             const roomId = socket.data.roomId;
             const parsed = lockTicketSchema.safeParse(payload);
@@ -566,7 +566,7 @@ export function registerSocketHandlers(io: Server) {
             }
         });
 
-        socket.on("unlock_ticket", async (payload) => {
+        socket.on("unlock_ticket", async (payload: any) => {
             if (!socket.data.roomId) return;
             const roomId = socket.data.roomId;
             const parsed = requestIdSchema.safeParse(payload);
@@ -603,7 +603,7 @@ export function registerSocketHandlers(io: Server) {
             if (state) socket.emit("room_state", state);
         });
 
-        socket.on("change_ticket", async (payload) => {
+        socket.on("change_ticket", async (payload: any) => {
             if (!socket.data.roomId) return;
             const roomId = socket.data.roomId;
             const parsed = changeTicketSchema.safeParse(payload);
@@ -653,7 +653,7 @@ export function registerSocketHandlers(io: Server) {
             }
         });
 
-        socket.on("start_game", async (payload) => {
+        socket.on("start_game", async (payload: any) => {
             if (!socket.data.roomId) return;
             const roomId = socket.data.roomId;
             const parsed = requestIdSchema.safeParse(payload);
@@ -709,7 +709,7 @@ export function registerSocketHandlers(io: Server) {
             }
         });
 
-        socket.on("draw_number", async (payload) => {
+        socket.on("draw_number", async (payload: any) => {
             if (!socket.data.roomId) return;
             const roomId = socket.data.roomId;
             const parsed = requestIdSchema.safeParse(payload);
@@ -769,7 +769,7 @@ export function registerSocketHandlers(io: Server) {
             }
 
             const drawn = (gs.drawnNumbersJson ? JSON.parse(gs.drawnNumbersJson) : []) as number[];
-            const remaining = [];
+            const remaining: number[] = [];
             for (let n = 1; n <= 90; n++) if (!drawn.includes(n)) remaining.push(n);
 
             if (!remaining.length) return emitError("draw_number", "no_remaining", "No remaining numbers", requestId);
@@ -808,10 +808,10 @@ export function registerSocketHandlers(io: Server) {
 
                 // Check 9 rows
                 for (let r = 0; r < 9; r++) {
-                    const rowNums = [];
+                    const rowNums: number[] = [];
                     for (let c = 0; c < 9; c++) {
                         const idx = r * 9 + c;
-                        if (nums[idx] !== 0) rowNums.push(nums[idx]);
+                        if (nums[idx] !== 0) rowNums.push(nums[idx]!);
                     }
                     if (rowNums.length !== 5) continue; // Should be 5
 
@@ -841,7 +841,7 @@ export function registerSocketHandlers(io: Server) {
             await broadcastGame(roomId);
         });
 
-        socket.on("claim_bingo", async (payload) => {
+        socket.on("claim_bingo", async (payload: any) => {
             if (!socket.data.roomId) return;
             const roomId = socket.data.roomId;
             const parsed = requestIdSchema.safeParse(payload);
@@ -957,7 +957,7 @@ export function registerSocketHandlers(io: Server) {
             });
         });
 
-        socket.on("player_ready", async (payload) => {
+        socket.on("player_ready", async (payload: any) => {
             if (!socket.data.roomId) return;
             const roomId = socket.data.roomId;
             const room = await prisma.room.findUnique({ where: { id: roomId } });
@@ -981,7 +981,7 @@ export function registerSocketHandlers(io: Server) {
             await broadcastPlayers(roomId);
         });
 
-        socket.on("reset_game", async (payload) => {
+        socket.on("reset_game", async (payload: any) => {
             if (!socket.data.roomId) return;
             const roomId = socket.data.roomId;
             const parsed = requestIdSchema.safeParse(payload);
@@ -1021,7 +1021,7 @@ export function registerSocketHandlers(io: Server) {
             if (state) socket.emit("room_state", state);
         });
 
-        socket.on("cancel_room", async (payload) => {
+        socket.on("cancel_room", async (payload: any) => {
             if (!socket.data.roomId) return;
             const roomId = socket.data.roomId;
             const parsed = requestIdSchema.safeParse(payload);
@@ -1062,7 +1062,7 @@ export function registerSocketHandlers(io: Server) {
             }
         });
 
-        socket.on("send_message", async (payload) => {
+        socket.on("send_message", async (payload: any) => {
             if (!socket.data.roomId) return;
             const roomId = socket.data.roomId;
             const parsed = sendMessageSchema.safeParse(payload);

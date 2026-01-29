@@ -1,11 +1,11 @@
 module.exports = {
     apps: [
         {
-            name: "loto-kido-server",
+            name: "loto-server",
             script: "dist/index.js",
-            cwd: "./server",
             env: {
-                NODE_ENV: "production"
+                NODE_ENV: "production",
+                PORT: 9001
             }
         }
     ]

@@ -2,7 +2,7 @@ import { io, type Socket } from "socket.io-client";
 import { readAuth, writeAuth } from "./auth";
 import { ensureFreshAccessToken } from "./api";
 
-const BASE = import.meta.env.VITE_SERVER_URL ?? `${window.location.protocol}//${window.location.hostname}:9001`;
+const BASE = import.meta.env.VITE_SERVER_URL ?? undefined;
 
 let socket: Socket | null = null;
 let connectingPromise: Promise<Socket> | null = null;
