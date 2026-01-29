@@ -160,7 +160,7 @@ async function buildRoomState(roomId: string, userId: string) {
     };
 
     const players: PlayerView[] = room.members
-        .map(m => ({
+        .map((m: any) => ({
             user: {
                 id: m.user.id,
                 username: m.user.username,
@@ -172,11 +172,11 @@ async function buildRoomState(roomId: string, userId: string) {
             lastSeenAt: m.lastSeenAt.toISOString(),
             lockedTicketId: m.lockedTicketId ?? null
         }))
-        .sort((a, b) => (a.role === "ADMIN" && b.role !== "ADMIN" ? -1 : a.role !== "ADMIN" && b.role === "ADMIN" ? 1 : 0));
+        .sort((a: any, b: any) => (a.role === "ADMIN" && b.role !== "ADMIN" ? -1 : a.role !== "ADMIN" && b.role === "ADMIN" ? 1 : 0));
 
     const tickets: TicketView[] = room.tickets
-        .sort((a, b) => a.index - b.index)
-        .map(t => ({
+        .sort((a: any, b: any) => a.index - b.index)
+        .map((t: any) => ({
             id: t.id,
             index: t.index,
             data: JSON.parse(t.dataJson),
@@ -201,7 +201,7 @@ async function buildRoomState(roomId: string, userId: string) {
     const myLockedTicketId = me?.lockedTicketId ?? null;
     const myStatus = me?.activityStatus ?? ActivityStatus.IN_LOBBY;
 
-    const chat = room.chatMessages.map(msg => ({
+    const chat = room.chatMessages.map((msg: any) => ({
         id: msg.id,
         type: msg.type,
         content: msg.content,
@@ -792,12 +792,12 @@ export function registerSocketHandlers(io: Server) {
             });
 
             // get username map
-            const userIds = lockedTickets.map(t => t.lockedByUserId).filter(Boolean) as string[];
+            const userIds = lockedTickets.map((t: any) => t.lockedByUserId).filter(Boolean) as string[];
             const users = await prisma.user.findMany({
                 where: { id: { in: userIds } },
                 select: { id: true, username: true, displayName: true }
             });
-            const userMap = new Map<string, string>(users.map(u => [u.id, (u.displayName || u.username) as string]));
+            const userMap = new Map<string, string>(users.map((u: any) => [u.id, (u.displayName || u.username) as string]));
 
             for (const t of lockedTickets) {
                 if (!t.lockedByUserId) continue;
