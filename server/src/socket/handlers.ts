@@ -537,7 +537,7 @@ export function registerSocketHandlers(io: Server) {
             if (me.lockedTicketId) return emitError("lock_ticket", "already_locked", "Already locked a ticket", requestId);
 
             try {
-                await prisma.$transaction(async (tx) => {
+                await prisma.$transaction(async (tx: any) => {
                     const locked = await tx.ticket.updateMany({
                         where: { id: ticketId, roomId, lockedByUserId: null },
                         data: { lockedByUserId: userId, lockedAt: new Date() }
@@ -584,7 +584,7 @@ export function registerSocketHandlers(io: Server) {
             const me = await prisma.roomMember.findUnique({ where: { roomId_userId: { roomId, userId } } });
             if (!me?.lockedTicketId) return emitError("unlock_ticket", "no_locked_ticket", "No locked ticket", requestId);
 
-            await prisma.$transaction(async (tx) => {
+            await prisma.$transaction(async (tx: any) => {
                 await tx.ticket.updateMany({
                     where: { id: me.lockedTicketId!, roomId, lockedByUserId: userId },
                     data: { lockedByUserId: null, lockedAt: null }
@@ -622,7 +622,7 @@ export function registerSocketHandlers(io: Server) {
             if (!me?.lockedTicketId) return emitError("change_ticket", "no_locked_ticket", "No locked ticket", requestId);
 
             try {
-                await prisma.$transaction(async (tx) => {
+                await prisma.$transaction(async (tx: any) => {
                     await tx.ticket.updateMany({
                         where: { id: me.lockedTicketId!, roomId, lockedByUserId: userId },
                         data: { lockedByUserId: null, lockedAt: null }
@@ -678,7 +678,7 @@ export function registerSocketHandlers(io: Server) {
             try {
                 const firstNum = Math.floor(Math.random() * 90) + 1;
 
-                await prisma.$transaction(async (tx) => {
+                await prisma.$transaction(async (tx: any) => {
                     await tx.room.update({ where: { id: roomId }, data: { status: RoomStatus.IN_GAME } });
                     await tx.gameState.update({
                         where: { roomId },
@@ -730,7 +730,7 @@ export function registerSocketHandlers(io: Server) {
             if (room.status === RoomStatus.INTERMISSION) {
                 // Start game logic
                 const firstNum = Math.floor(Math.random() * 90) + 1;
-                await prisma.$transaction(async (tx) => {
+                await prisma.$transaction(async (tx: any) => {
                     await tx.room.update({ where: { id: roomId }, data: { status: RoomStatus.IN_GAME } });
                     await tx.gameState.update({
                         where: { roomId },
@@ -797,7 +797,7 @@ export function registerSocketHandlers(io: Server) {
                 where: { id: { in: userIds } },
                 select: { id: true, username: true, displayName: true }
             });
-            const userMap = new Map(users.map(u => [u.id, u.displayName || u.username]));
+            const userMap = new Map<string, string>(users.map(u => [u.id, (u.displayName || u.username) as string]));
 
             for (const t of lockedTickets) {
                 if (!t.lockedByUserId) continue;
@@ -915,7 +915,7 @@ export function registerSocketHandlers(io: Server) {
 
             const newWinners = [...winners, userId];
 
-            await prisma.$transaction(async (tx) => {
+            await prisma.$transaction(async (tx: any) => {
                 await tx.gameState.update({
                     where: { roomId },
                     data: {
@@ -996,7 +996,7 @@ export function registerSocketHandlers(io: Server) {
             if (!room) return emitError("reset_game", "room_not_found", "Room not found", requestId);
             if (room.adminUserId !== userId) return emitError("reset_game", "forbidden", "Admin only", requestId);
 
-            await prisma.$transaction(async (tx) => {
+            await prisma.$transaction(async (tx: any) => {
                 // Set Status to INTERMISSION
                 await tx.room.update({ where: { id: roomId }, data: { status: RoomStatus.INTERMISSION } });
                 await tx.gameState.update({

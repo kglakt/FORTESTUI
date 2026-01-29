@@ -1,6 +1,6 @@
 import { readAuth, writeAuth, type AuthUser } from "./auth";
 
-const BASE = import.meta.env.VITE_SERVER_URL ?? "http://127.0.0.1:9001";
+const BASE = import.meta.env.VITE_SERVER_URL ?? `${window.location.protocol}//${window.location.hostname}:9001`;
 
 async function json<T>(res: Response): Promise<T> {
     const data = await res.json().catch(() => ({}));
