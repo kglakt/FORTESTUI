@@ -83,6 +83,7 @@ export async function getSocket(): Promise<Socket> {
             console.error("Socket connection failed", e);
             // If auth failed (401), kick to login
             if (String(e).includes("unauthorized") || e?.error === "unauthorized" || e?.status === 401) {
+                console.warn("Auth failed, redirecting to login...");
                 clearAuth();
                 window.location.href = "/login";
             }

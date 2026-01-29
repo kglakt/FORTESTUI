@@ -4,7 +4,7 @@ const BASE = import.meta.env.VITE_SERVER_URL || (import.meta.env.PROD ? "/api" :
 
 async function json<T>(res: Response): Promise<T> {
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw data;
+    if (!res.ok) throw { ...data, status: res.status };
     return data as T;
 }
 

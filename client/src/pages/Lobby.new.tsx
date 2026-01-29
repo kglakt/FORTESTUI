@@ -79,7 +79,17 @@ export default function Lobby() {
     }, []);
 
     const handleJoinRoom = (code: string) => {
-        if (!socket) return;
+        if (!socket) {
+             // If socket is missing (failed to connect), prompt user to refresh or login
+             toast.error("Mất kết nối máy chủ. Vui lòng tải lại trang hoặc đăng nhập lại.");
+             // Optional: Attempt to reconnect or redirect
+             setTimeout(() => {
+                 const a = readAuth();
+                 if (!a) nav("/login");
+                 else window.location.reload();
+             }, 2000);
+             return;
+        }
 
         // Save to Recent Rooms (Local Only)
         try {

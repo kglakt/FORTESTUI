@@ -38,28 +38,32 @@ export default function Lobby() {
 
         let cleanup: (() => void) | undefined;
         (async () => {
-            const s = await getSocket();
-            setSocket(s);
+            try {
+                const s = await getSocket();
+                setSocket(s);
 
-            // Notify status: Lobby
-            s.emit("user_status_update", "Sảnh chờ");
+                // Notify status: Lobby
+                s.emit("user_status_update", "Sảnh chờ");
 
-            // Legacy listeners to handle "room_state" for navigation or errors
-            const onRoomState = (st: any) => {
-                if (st.room?.code) {
-                    setRoomCode(st.room.code);
-                    nav(st.room.status === "IN_GAME" ? "/game" : "/tickets");
-                }
-            };
-            const onActionError = (e: any) => toast.error(e?.message ?? "Lỗi tác vụ");
+                // Legacy listeners to handle "room_state" for navigation or errors
+                const onRoomState = (st: any) => {
+                    if (st.room?.code) {
+                        setRoomCode(st.room.code);
+                        nav(st.room.status === "IN_GAME" ? "/game" : "/tickets");
+                    }
+                };
+                const onActionError = (e: any) => toast.error(e?.message ?? "Lỗi tác vụ");
 
-            s.on("room_state", onRoomState);
-            s.on("action_error", onActionError);
+                s.on("room_state", onRoomState);
+                s.on("action_error", onActionError);
 
-            cleanup = () => {
-                s.off("room_state", onRoomState);
-                s.off("action_error", onActionError);
-            };
+                cleanup = () => {
+                    s.off("room_state", onRoomState);
+                    s.off("action_error", onActionError);
+                };
+            } catch (e) {
+                console.warn("Lobby socket connection failed in Lobby.tsx");
+            }
         })();
 
         // Listen for internal events from sub-components
@@ -77,7 +81,15 @@ export default function Lobby() {
     }, []);
 
     const handleJoinRoom = (code: string) => {
-        if (!socket) return;
+        if (!socket) {
+             toast.error("Mất kết nối máy chủ. Vui lòng tải lại trang hoặc đăng nhập lại.");
+             setTimeout(() => {
+                 const a = readAuth();
+                 if (!a) nav("/login");
+                 else window.location.reload();
+             }, 2000);
+             return;
+        }
         socket.emit("join_room", { roomCode: code });
     };
 
