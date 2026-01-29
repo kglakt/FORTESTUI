@@ -13,7 +13,9 @@
         "esModuleInterop": true,
         "skipLibCheck": true,
         "resolveJsonModule": true,
-        "noImplicitAny": false
+        "noImplicitAny": false,
+        "noUncheckedIndexedAccess": false,
+        "strict": false
     },
     "include": [
         "src"
