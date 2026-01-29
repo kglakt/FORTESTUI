@@ -422,6 +422,7 @@ export function registerSocketHandlers(io: Server) {
         });
 
         socket.on("join_room", async (payload: any) => {
+            try {
             const parsed = joinRoomSchema.safeParse(payload);
             if (!parsed.success) return emitError("join_room", "invalid_input", "Invalid input");
 
@@ -455,6 +456,10 @@ export function registerSocketHandlers(io: Server) {
             await broadcastPlayers(room.id);
             await broadcastTickets(room.id);
             await broadcastGame(room.id);
+            } catch (e) {
+                console.error("Join Room Error:", e);
+                emitError("join_room", "internal_error", "Failed to join room");
+            }
         });
 
         socket.on("leave_room", async () => {

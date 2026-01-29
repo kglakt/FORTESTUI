@@ -43,5 +43,7 @@ registerSocketHandlers(io);
 
 server.listen(env.PORT, "0.0.0.0", () => {
     console.log(`Server listening on port ${env.PORT} (0.0.0.0)`);
+    console.log("CWD:", process.cwd());
+    console.log("DATABASE_URL:", env.DATABASE_URL);
     console.log("READY");
 });

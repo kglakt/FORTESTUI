@@ -67,10 +67,9 @@ export function RegisterForm() {
             // If avatar is base64 (uploaded image), upload it first
             if (avatar.startsWith("data:image")) {
                 const uploadRes = await uploadImage(avatar);
-                // Adjust URL based on environment
-                finalAvatar = import.meta.env.VITE_SERVER_URL
-                    ? `${import.meta.env.VITE_SERVER_URL}${uploadRes.url}`
-                    : `${window.location.protocol}//${window.location.hostname}:9001${uploadRes.url}`;
+                // Use relative URL to avoid mixed content (HTTP vs HTTPS) issues
+                // Nginx or the server proxy must handle /uploads/ route
+                finalAvatar = uploadRes.url;
             }
 
             const r = await register({
