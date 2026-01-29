@@ -1,0 +1,28 @@
+name: Auto Deploy to VPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH and Deploy
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.PORT || 22 }}
+          script: |
+            # Di chuyển vào thư mục dự án và chạy script deploy
+            cd /var/www/LOTODMSBYHUNGDEPTRAI
+            
+            # Đảm bảo script có quyền thực thi
+            chmod +x deploy.sh
+            
+            # Chạy script
+            ./deploy.sh
