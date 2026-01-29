@@ -1,6 +1,6 @@
 import { readAuth, writeAuth, type AuthUser } from "./auth";
 
-const BASE = import.meta.env.VITE_SERVER_URL ?? "";
+const BASE = import.meta.env.VITE_SERVER_URL ?? (import.meta.env.PROD ? "/api" : "");
 
 async function json<T>(res: Response): Promise<T> {
     const data = await res.json().catch(() => ({}));
