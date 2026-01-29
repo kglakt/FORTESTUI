@@ -1,5 +1,5 @@
 import { io, type Socket } from "socket.io-client";
-import { readAuth, writeAuth } from "./auth";
+import { readAuth, writeAuth, clearAuth } from "./auth";
 import { ensureFreshAccessToken } from "./api";
 
 const BASE = import.meta.env.VITE_SERVER_URL ?? undefined;
@@ -49,6 +49,8 @@ export async function getSocket(): Promise<Socket> {
                         s.connect();
                     } catch (e) {
                         console.error("Token refresh failed", e);
+                        clearAuth();
+                        window.location.href = "/login";
                     }
                 }
             });
@@ -77,14 +79,12 @@ export async function getSocket(): Promise<Socket> {
             });
 
             return s;
-        } catch (e) {
+        } catch (e: any) {
             console.error("Socket connection failed", e);
             // If auth failed (401), kick to login
-            if (String(e).includes("Unauthorized") || (e as any)?.status === 401) {
-                import("./auth").then(a => {
-                    a.clearAuth();
-                    window.location.href = "/login";
-                });
+            if (String(e).includes("unauthorized") || e?.error === "unauthorized" || e?.status === 401) {
+                clearAuth();
+                window.location.href = "/login";
             }
             throw e;
         } finally {

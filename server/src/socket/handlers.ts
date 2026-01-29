@@ -423,39 +423,39 @@ export function registerSocketHandlers(io: Server) {
 
         socket.on("join_room", async (payload: any) => {
             try {
-            const parsed = joinRoomSchema.safeParse(payload);
-            if (!parsed.success) return emitError("join_room", "invalid_input", "Invalid input");
+                const parsed = joinRoomSchema.safeParse(payload);
+                if (!parsed.success) return emitError("join_room", "invalid_input", "Invalid input");
 
-            const code = parsed.data.roomCode.toUpperCase();
-            const room = await prisma.room.findUnique({ where: { code } });
-            if (!room) return emitError("join_room", "room_not_found", "Room not found");
+                const code = parsed.data.roomCode.toUpperCase();
+                const room = await prisma.room.findUnique({ where: { code } });
+                if (!room) return emitError("join_room", "room_not_found", "Room not found");
 
-            const settings = room.settingsJson as unknown as RoomSettings;
+                const settings = room.settingsJson as unknown as RoomSettings;
 
-            const memberCount = await prisma.roomMember.count({ where: { roomId: room.id } });
-            if (memberCount >= settings.playerLimit) return emitError("join_room", "room_full", "Room is full");
+                const memberCount = await prisma.roomMember.count({ where: { roomId: room.id } });
+                if (memberCount >= settings.playerLimit) return emitError("join_room", "room_full", "Room is full");
 
-            await prisma.roomMember.upsert({
-                where: { roomId_userId: { roomId: room.id, userId } },
-                create: { roomId: room.id, userId, role: MemberRole.PLAYER, activityStatus: ActivityStatus.IN_LOBBY, lastSeenAt: new Date() },
-                update: { lastSeenAt: new Date(), activityStatus: ActivityStatus.IN_LOBBY }
-            });
+                await prisma.roomMember.upsert({
+                    where: { roomId_userId: { roomId: room.id, userId } },
+                    create: { roomId: room.id, userId, role: MemberRole.PLAYER, activityStatus: ActivityStatus.IN_LOBBY, lastSeenAt: new Date() },
+                    update: { lastSeenAt: new Date(), activityStatus: ActivityStatus.IN_LOBBY }
+                });
 
-            if (socket.data.roomId) socket.leave(socket.data.roomId);
-            socket.data.roomId = room.id;
-            socket.data.roomCode = room.code;
-            socket.join(room.id);
+                if (socket.data.roomId) socket.leave(socket.data.roomId);
+                socket.data.roomId = room.id;
+                socket.data.roomCode = room.code;
+                socket.join(room.id);
 
-            // Notify Global Map
-            updateUserStatus(userId, "Đã vào phòng chờ", room.code);
+                // Notify Global Map
+                updateUserStatus(userId, "Đã vào phòng chờ", room.code);
 
-            await systemMessage(room.id, `Người chơi đã tham gia phòng.`);
+                await systemMessage(room.id, `Người chơi đã tham gia phòng.`);
 
-            const state = await buildRoomState(room.id, userId);
-            if (state) socket.emit("room_state", state);
-            await broadcastPlayers(room.id);
-            await broadcastTickets(room.id);
-            await broadcastGame(room.id);
+                const state = await buildRoomState(room.id, userId);
+                if (state) socket.emit("room_state", state);
+                await broadcastPlayers(room.id);
+                await broadcastTickets(room.id);
+                await broadcastGame(room.id);
             } catch (e) {
                 console.error("Join Room Error:", e);
                 emitError("join_room", "internal_error", "Failed to join room");
