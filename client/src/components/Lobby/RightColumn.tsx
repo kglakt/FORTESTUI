@@ -75,16 +75,28 @@ export function RightColumn() {
                                     <div key={p.userId} className="flex items-center justify-between px-4 py-3 hover:bg-white/80 transition-colors">
                                         <div className="flex items-center gap-3">
                                             <div className="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center text-xs font-bold text-neutral-600 border border-neutral-200 overflow-hidden relative shrink-0">
-                                                <span className="absolute inset-0 flex items-center justify-center z-0">
-                                                    {!isUrl ? (avatar || initial) : initial}
-                                                </span>
-                                                {isUrl && (
+                                                {!isUrl ? (
+                                                    <span className="absolute inset-0 flex items-center justify-center z-0">
+                                                        {avatar || initial}
+                                                    </span>
+                                                ) : (
                                                     <img
                                                         src={avatar}
                                                         alt={displayName}
                                                         className="w-full h-full object-cover relative z-10"
-                                                        onError={(e) => e.currentTarget.style.display = 'none'}
+                                                        onError={(e) => {
+                                                            e.currentTarget.style.display = 'none';
+                                                            e.currentTarget.parentElement?.querySelector('span')?.classList.remove('hidden');
+                                                        }}
                                                     />
+                                                )}
+                                                {/* Fallback span that shows if image fails (controlled by onError above if we structured it that way, but here we conditionally render. 
+                                                    Actually, let's render both if it's a URL, so if IMG fails, we see text.
+                                                */}
+                                                 {isUrl && (
+                                                    <span className="absolute inset-0 flex items-center justify-center z-0">
+                                                        {initial}
+                                                    </span>
                                                 )}
                                             </div>
                                             <div className="flex flex-col">

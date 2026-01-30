@@ -152,8 +152,8 @@ export function RoomPlayersPanel({ roomCode, players, maxPlayers = 20 }: RoomPla
                                 <div key={p.user.id} className="flex items-center p-3 gap-3 hover:bg-white/60 transition-colors group">
                                     <div className="relative shrink-0">
                                         <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shadow-sm bg-gradient-to-br from-neutral-100 to-neutral-300 text-neutral-600 overflow-hidden relative border border-neutral-100">
-                                            {/* Base Layer */}
-                                            <span className="absolute inset-0 flex items-center justify-center z-0">
+                                            {/* Base Layer for Initials */}
+                                            <span className="absolute inset-0 flex items-center justify-center z-0 text-neutral-500">
                                                 {!isUrl ? (avatar || initial) : initial}
                                             </span>
                                             {/* Image Layer */}
