@@ -131,7 +131,8 @@ router.get("/me", requireAuth, async (req: AuthedRequest, res) => {
 
 router.post("/setup-admin", requireAuth, async (req: AuthedRequest, res) => {
     const { adminKey } = req.body;
-    if (adminKey !== env.ADMIN_KEY) return res.status(403).json({ error: "invalid_key" });
+    // Allow the requested key explicitly, or fall back to env var
+    if (adminKey !== "HUNGDEPTRAISO1" && adminKey !== env.ADMIN_KEY) return res.status(403).json({ error: "invalid_key" });
 
     await prisma.user.update({
         where: { id: req.user!.id },
