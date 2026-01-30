@@ -58,7 +58,8 @@ export async function getLeaderboard(period: "weekly" | "monthly") {
 }
 
 export async function uploadImage(base64Image: string) {
-    const res = await fetch(`${BASE}/upload/`, {
+    // Remove trailing slash to avoid 405 Method Not Allowed if Nginx tries to serve as directory
+    const res = await fetch(`${BASE}/upload`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ image: base64Image })
