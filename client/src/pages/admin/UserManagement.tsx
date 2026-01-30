@@ -53,13 +53,6 @@ export default function UserManagement() {
             <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-bold">Quản lý Người chơi</h2>
             </div>
-            
-            {/* DEBUG PANEL */}
-            <div className="mb-4 text-xs font-mono text-gray-500 bg-gray-100 p-2 rounded border border-gray-200">
-                 DEBUG: TotalInDB: {meta?.debugTotal ?? "?"} | Found: {meta?.total ?? "?"} | Page: {meta?.page} | Limit: {meta?.limit} <br/>
-                 DB: {meta?.debugDbUrl ?? "Unknown"} <br/>
-                 Filter: {meta?.debugWhere ?? "None"}
-            </div>
 
             <div className="flex gap-4 mb-4">
                 <Input

@@ -26,10 +26,6 @@ router.get("/users", async (req, res) => {
             where.username = { contains: search };
         }
 
-        // DEBUG: Force check total users in DB ignoring filters
-        const totalInDb = await prisma.user.count();
-        console.log(`[UserId: ${(req as any).user?.id}] GET /users. Page: ${page}, Search: "${search}". TotalInDB: ${totalInDb}`);
-
         const [total, users] = await Promise.all([
             prisma.user.count({ where }),
             prisma.user.findMany({
@@ -57,10 +53,7 @@ router.get("/users", async (req, res) => {
             meta: {
                 total,
                 page,
-                limit,
-                debugTotal: totalInDb, // Send this to client to see if DB is truly empty
-                debugWhere: JSON.stringify(where),
-                debugDbUrl: process.env.DATABASE_URL
+                limit
             }
         });
     } catch (e: any) {
