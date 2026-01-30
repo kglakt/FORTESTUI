@@ -133,19 +133,33 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
                     const rowIdx = Math.floor(i / 9);
                     const isSuspenseRow = suspenseRows[rowIdx];
                     const isMarked = marked.has(n);
+                    // Determine if this specific cell is the one we are waiting for in a suspense row
+                    // (It's a valid number, and it hasn't been drawn yet)
+                    const isWaitingTarget = isSuspenseRow && n !== 0 && !props.drawn.has(n);
 
                     if (n === 0) {
-                        return <div key={i} className={clsx(isSuspenseRow && "bg-yellow-50/50 rounded-sm")} />;
+                        // Highlight empty cells in a suspense row lightly to connect the row visually
+                        return <div key={i} className={clsx(isSuspenseRow && "bg-yellow-100/50 rounded-sm animate-pulse")} />;
                     }
                     return (
                         <button
                             key={i}
                             className={clsx(
-                                "aspect-[3/4] rounded-lg sm:rounded-xl flex items-center justify-center text-base sm:text-2xl font-bold transition-all duration-200 z-10",
+                                "aspect-[3/4] rounded-lg sm:rounded-xl flex items-center justify-center text-base sm:text-2xl font-bold transition-all duration-200 relative",
+                                isSuspenseRow ? "z-20" : "z-10",
                                 isMarked
-                                    ? clsx(currentColor.class, "shadow-lg scale-105 ring-1 sm:ring-2 ring-white ring-opacity-50")
-                                    : "bg-neutral-50 border border-neutral-100 text-neutral-700 hover:bg-white hover:shadow-md hover:-translate-y-0.5",
-                                isSuspenseRow && !isMarked && "ring-2 ring-yellow-400 ring-offset-1 bg-yellow-50 animate-pulse" // Highlight entire row if waiting
+                                    ? clsx(
+                                        currentColor.class, 
+                                        "shadow-lg scale-105",
+                                        // If marked AND suspense row -> Gold Ring Pulse
+                                        isSuspenseRow ? "ring-4 ring-yellow-400 ring-offset-1 animate-pulse" : "ring-1 sm:ring-2 ring-white ring-opacity-50"
+                                      )
+                                    : clsx(
+                                        // Not Marked
+                                        "bg-neutral-50 border border-neutral-100 text-neutral-700 hover:bg-white hover:shadow-md hover:-translate-y-0.5",
+                                        // If waiting target (The 1 missing number) -> Extreme highlight
+                                        isWaitingTarget && "bg-yellow-300 border-yellow-500 text-red-600 scale-110 shadow-xl ring-4 ring-red-400 ring-offset-1 animate-[bounce_1s_infinite]"
+                                      )
                             )}
                             onClick={() => {
                                 setMarked(prev => {
@@ -157,6 +171,10 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
                             }}
                         >
                             {n}
+                            {/* Star icon for waiting target */}
+                            {isWaitingTarget && (
+                                <span className="absolute -top-2 -right-2 text-xl animate-spin-slow">⭐</span>
+                            )}
                         </button>
                     );
                 })}
