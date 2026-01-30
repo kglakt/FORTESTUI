@@ -48,12 +48,18 @@ export default function Lobby() {
 
                 // Legacy listeners to handle "room_state" for navigation or errors
                 const onRoomState = (st: any) => {
+                    // Update: Dismiss auto-join toast if success
+                    toast.dismiss("auto-join");
+
                     if (st.room?.code) {
                         setRoomCode(st.room.code);
                         nav(st.room.status === "IN_GAME" ? "/game" : "/tickets");
                     }
                 };
-                const onActionError = (e: any) => toast.error(e?.message ?? "Lỗi tác vụ");
+                const onActionError = (e: any) => {
+                    // Update: Show error on auto-join toast id
+                    toast.error(e?.message ?? "Lỗi tác vụ", { id: "auto-join" });
+                };
 
                 s.on("room_state", onRoomState);
                 s.on("action_error", onActionError);

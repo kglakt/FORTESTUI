@@ -135,25 +135,16 @@ export function RegisterForm() {
                     </div>
 
                     {/* Avatar Selection */}
-                    <div className="flex flex-col items-center gap-4 py-2">
+                    <div className="flex flex-col items-center gap-3 py-2">
                         <div className="relative group">
                             <div
-                                className="h-28 w-28 rounded-full border-4 border-white shadow-lg bg-gradient-to-br from-neutral-100 to-white flex items-center justify-center text-6xl overflow-hidden cursor-pointer hover:shadow-xl transition-all duration-300 relative"
-                                onClick={() => fileInputRef.current?.click()}
+                                className="h-24 w-24 rounded-full border-4 border-white shadow-lg bg-gradient-to-br from-neutral-100 to-white flex items-center justify-center text-5xl overflow-hidden relative"
                             >
                                 {avatar.startsWith("data:") || avatar.startsWith("http") ? (
                                     <img src={avatar} alt="Avatar" className="w-full h-full object-cover" />
                                 ) : (
                                     <span>{avatar}</span>
                                 )}
-
-                                {/* Hover overlay */}
-                                <div className="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <span className="text-white font-bold text-xs uppercase tracking-wider">Thay đổi</span>
-                                </div>
-                            </div>
-                            <div className="absolute -bottom-2 -right-2 bg-blue-500 text-white p-2 rounded-full shadow-lg cursor-pointer hover:bg-blue-600 hover:scale-110 transition-all border-2 border-white" onClick={() => fileInputRef.current?.click()}>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>
                             </div>
                         </div>
 
@@ -165,8 +156,18 @@ export function RegisterForm() {
                             onChange={handleFileChange}
                         />
 
-                        <div className="text-center space-y-2">
-                            <p className="text-xs font-bold text-neutral-500 uppercase tracking-wide">Hoặc chọn Sticker</p>
+                        <Button
+                            type="button"
+                            size="sm"
+                            className="rounded-full gap-2 text-xs font-bold bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-700 shadow-sm border border-blue-100 px-4 h-8 transition-all"
+                            onClick={() => fileInputRef.current?.click()}
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" /></svg>
+                            Tải ảnh đại diện
+                        </Button>
+
+                        <div className="text-center space-y-2 mt-1">
+                            <p className="text-[10px] font-bold text-neutral-400 uppercase tracking-wide">Hoặc chọn Sticker</p>
                             <div className="flex gap-2 justify-center flex-wrap max-w-[280px]">
                                 {AVATARS.map(emoji => (
                                     <button

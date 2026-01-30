@@ -250,6 +250,7 @@ interface OnlineUser {
     userId: string;
     username: string;
     displayName?: string;
+    avatar?: string | null;
     status: string;
     roomId?: string;
 }
@@ -279,6 +280,7 @@ export function registerSocketHandlers(io: Server) {
         // Fetch latest user info for displayName
         const user = await prisma.user.findUnique({ where: { id: userId } });
         const displayName = user?.displayName || socket.data.username;
+        const avatar = user?.avatar || null;
 
         // Track Online User
         // Always update/overwrite to ensure fresh displayName
@@ -286,6 +288,7 @@ export function registerSocketHandlers(io: Server) {
             userId,
             username: socket.data.username,
             displayName: displayName,
+            avatar,
             status: "Sảnh chờ"
         });
         broadcastOnlineUsers();

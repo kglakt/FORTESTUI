@@ -386,25 +386,25 @@ export default function Gameplay() {
                                         </div>
                                     ) : (
                                         <>
-                                            <div className="flex flex-col h-full justify-between gap-4">
+                                            <div className="flex flex-col h-full justify-between gap-1 sm:gap-2">
                                                 {/* Background Number - Slightly shifted up */}
-                                                <div className="flex-none -mt-4">
+                                                <div className="flex-none -mt-4 sm:-mt-6 transition-all">
                                                     <DrawPanel currentNumber={lastDrawn} isDrawing={game?.isDrawing} />
                                                 </div>
 
                                                 {/* My Ticket */}
                                                 <div className="flex-1 w-full flex items-center justify-center min-h-0">
                                                     {myTicket ? (
-                                                        <div className="w-full max-w-lg flex flex-col items-center">
+                                                        <div className="w-full max-w-[400px] lg:max-w-md flex flex-col items-center">
                                                             <div className="transform transition hover:scale-[1.01] duration-300 w-full">
-                                                                <div className="bg-white p-2 rounded-[2rem] shadow-xl shadow-neutral-200/50 border border-neutral-100">
+                                                                <div className="bg-white p-1.5 rounded-[1.5rem] shadow-xl shadow-neutral-200/50 border border-neutral-100">
                                                                     <TicketPreview data={myTicket.data} drawn={drawnSet} />
                                                                 </div>
                                                             </div>
-                                                            <div className="mt-4 shrink-0">
+                                                            <div className="mt-3 shrink-0">
                                                                 <Button
-                                                                    size="xl"
-                                                                    className="rounded-full h-14 md:h-16 px-12 text-2xl font-black tracking-widest bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white shadow-xl shadow-red-200 hover:shadow-2xl hover:-translate-y-1 transition-all active:scale-95"
+                                                                    size="lg"
+                                                                    className="rounded-full h-12 px-10 text-xl font-black tracking-widest bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white shadow-lg shadow-red-200 hover:shadow-xl hover:-translate-y-0.5 transition-all active:scale-95"
                                                                     onClick={handleBingo}
                                                                 >
                                                                     KINH!

@@ -8,6 +8,7 @@ interface OnlineUser {
     userId: string;
     username: string;
     displayName?: string;
+    avatar?: string | null;
     status: string;
     roomId?: string;
 }
@@ -65,14 +66,29 @@ export function RightColumn() {
                         ) : (
                             players.map(p => {
                                 const st = STATUS_CONFIG[p.status] || { label: p.status, color: "bg-gray-100 text-gray-600", icon: "⚪" };
+                                const avatar = p.avatar;
+                                const isUrl = avatar && (avatar.startsWith("http") || avatar.startsWith("/") || avatar.startsWith("data:"));
+                                const displayName = p.displayName || p.username;
+                                const initial = displayName.charAt(0).toUpperCase();
+
                                 return (
                                     <div key={p.userId} className="flex items-center justify-between px-4 py-3 hover:bg-white/80 transition-colors">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center text-xs font-bold text-neutral-600 border border-neutral-200">
-                                                {(p.displayName || p.username).charAt(0).toUpperCase()}
+                                            <div className="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center text-xs font-bold text-neutral-600 border border-neutral-200 overflow-hidden relative shrink-0">
+                                                <span className="absolute inset-0 flex items-center justify-center z-0">
+                                                    {!isUrl ? (avatar || initial) : initial}
+                                                </span>
+                                                {isUrl && (
+                                                    <img
+                                                        src={avatar}
+                                                        alt={displayName}
+                                                        className="w-full h-full object-cover relative z-10"
+                                                        onError={(e) => e.currentTarget.style.display = 'none'}
+                                                    />
+                                                )}
                                             </div>
                                             <div className="flex flex-col">
-                                                <span className="text-sm font-bold text-neutral-800 leading-none truncate max-w-[120px]">{p.displayName || p.username}</span>
+                                                <span className="text-sm font-bold text-neutral-800 leading-none truncate max-w-[120px]">{displayName}</span>
                                                 {p.roomId && <span className="text-[10px] text-neutral-400 mt-1">Phòng: {p.roomId}</span>}
                                             </div>
                                         </div>

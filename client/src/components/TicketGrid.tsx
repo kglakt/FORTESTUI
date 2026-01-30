@@ -94,15 +94,15 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
     const currentColor = COLORS[colorIdx]!;
 
     return (
-        <div className="rounded-3xl border border-neutral-100 bg-white p-6 shadow-sm">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
-                <div className="text-sm font-semibold uppercase tracking-wider text-neutral-500">Màu đánh dấu</div>
-                <div className="flex flex-wrap gap-2 justify-center">
+        <div className="rounded-3xl border border-neutral-100 bg-white p-3 sm:p-4 shadow-sm">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-2 mb-3 sm:mb-4">
+                <div className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-neutral-500 text-center sm:text-left">Màu đánh dấu</div>
+                <div className="flex flex-wrap gap-1.5 justify-center">
                     {COLORS.map((c, i) => (
                         <button
                             key={i}
                             className={clsx(
-                                "h-5 w-5 rounded-full transition-transform active:scale-95",
+                                "h-4 w-4 sm:h-5 sm:w-5 rounded-full transition-transform active:scale-95",
                                 c.class.replace("text-white", ""),
                                 i === colorIdx ? "ring-2 ring-offset-2 ring-neutral-900 scale-110" : "opacity-40 hover:opacity-100 scale-100"
                             )}
@@ -113,7 +113,7 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
                 </div>
             </div>
 
-            <div className="grid grid-cols-9 gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-9 gap-1 sm:gap-1.5">
                 {props.data.map((n, i) => {
                     const isMarked = marked.has(n);
                     const isDrawn = props.drawn.has(n);
