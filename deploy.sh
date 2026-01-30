@@ -46,10 +46,10 @@ fi
 # Reload Nginx
 echo "🔄 Reloading Nginx..."
 if sudo nginx -t; then
-    sudo systemctl reload nginx
-    echo "✅ Nginx reloaded thành công!"
+    sudo systemctl restart nginx
+    echo "✅ Nginx restarted thành công!"
 else
-    echo "❌ Lỗi cú pháp Nginx, không reload server!"
+    echo "❌ Lỗi cú pháp Nginx, không restart server!"
 fi
 
 # 7. Restart PM2 (Backend)
