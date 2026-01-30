@@ -93,6 +93,17 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
 
     const currentColor = COLORS[colorIdx]!;
 
+    // Logic to detect Waiting/Suspense Rows (4 matches out of 5 numbers)
+    // Data is linear array of 27 items. 3 rows of 9 items.
+    const suspenseRows = [0, 1, 2].map(rowIdx => {
+        const start = rowIdx * 9;
+        const end = start + 9;
+        const rowItems = props.data.slice(start, end);
+        const numbersInRow = rowItems.filter(n => n !== 0);
+        const drawnCount = numbersInRow.reduce((count, n) => count + (props.drawn.has(n) ? 1 : 0), 0);
+        return numbersInRow.length > 0 && drawnCount === numbersInRow.length - 1; // Waiting for 1 last number
+    });
+
     return (
         <div className="rounded-[1.5rem] border border-neutral-100 bg-white p-4 sm:p-6 shadow-sm">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4 sm:mb-6">
@@ -115,21 +126,22 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
 
             <div className="grid grid-cols-9 gap-1.5 sm:gap-2">
                 {props.data.map((n, i) => {
+                    const rowIdx = Math.floor(i / 9);
+                    const isSuspenseRow = suspenseRows[rowIdx];
                     const isMarked = marked.has(n);
-                    const isDrawn = props.drawn.has(n);
-
+                    
                     if (n === 0) {
-                        return <div key={i} className="" />;
+                        return <div key={i} className={clsx(isSuspenseRow && "bg-yellow-50/50 rounded-sm")} />;
                     }
                     return (
                         <button
                             key={i}
                             className={clsx(
-                                "aspect-[3/4] rounded-xl flex items-center justify-center text-lg sm:text-2xl font-bold transition-all duration-200",
+                                "aspect-[3/4] rounded-xl flex items-center justify-center text-lg sm:text-2xl font-bold transition-all duration-200 z-10",
                                 isMarked
                                     ? clsx(currentColor.class, "shadow-lg scale-105 ring-2 ring-white ring-opacity-50")
                                     : "bg-neutral-50 border border-neutral-100 text-neutral-700 hover:bg-white hover:shadow-md hover:-translate-y-0.5",
-                                !isMarked && isDrawn && "bg-yellow-50 border-yellow-200 text-yellow-700 animate-pulse" // Hint if missed
+                                isSuspenseRow && !isMarked && "ring-2 ring-yellow-400 ring-offset-1 bg-yellow-50 animate-pulse" // Highlight entire row if waiting
                             )}
                             onClick={() => {
                                 setMarked(prev => {

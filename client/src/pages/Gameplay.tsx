@@ -545,7 +545,7 @@ export default function Gameplay() {
                                     Có <strong className="text-red-600 text-lg">{suspenseList.length}</strong> người đang đợi số
                                 </span>
                             </div>
-                            
+
                             <div className="flex -space-x-3 items-center">
                                 {suspenseList.slice(0, 5).map((u, i) => (
                                     <div key={i} className="w-10 h-10 rounded-full border-2 border-white bg-neutral-100 flex items-center justify-center font-bold text-xs text-neutral-600 shadow-md relative group cursor-help">
