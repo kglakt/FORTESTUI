@@ -79,8 +79,10 @@ export async function ensureFreshAccessToken(): Promise<string> {
         const next = { ...a, accessToken: rotated.accessToken, refreshToken: rotated.refreshToken };
         writeAuth(next);
         return next.accessToken;
+    }
+}
 
-        export async function setupAdmin(token: string, adminKey: string) {
+export async function setupAdmin(token: string, adminKey: string) {
             const res = await fetch(`${BASE}/auth/setup-admin`, {
                 method: "POST",
                 headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
