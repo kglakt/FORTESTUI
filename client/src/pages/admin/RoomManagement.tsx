@@ -14,7 +14,7 @@ export default function RoomManagement() {
         setLoading(true);
         try {
             const res = await getAdminRooms(token);
-            setRooms(res.data);
+            setRooms(res.data || []);
         } catch {
             toast.error("Lỗi tải danh sách phòng");
         } finally {

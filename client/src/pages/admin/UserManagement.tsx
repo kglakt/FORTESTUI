@@ -21,7 +21,7 @@ export default function UserManagement() {
         try {
             const res = await getAdminUsers(token, page, search);
             setUsers(res.data || []);
-            setMeta(res.meta);
+            setMeta(res.meta || {});
         } catch {
             toast.error("Lỗi tải danh sách người dùng");
         } finally {
