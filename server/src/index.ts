@@ -14,6 +14,8 @@ import uploadRoutes from "./upload.js";
 import adminRoutes from "./admin/routes.js";
 import { createIo } from "./socket/io.js";
 import { registerSocketHandlers } from "./socket/handlers.js";
+import { prisma } from "./prisma.js";
+import bcrypt from "bcrypt";
 
 const app = express();
 
@@ -22,6 +24,36 @@ console.log("--- ENV DEBUG ---");
 console.log("ADMIN_KEY configured:", env.ADMIN_KEY ? "YES (Length: " + env.ADMIN_KEY.length + ")" : "NO");
 console.log("DATABASE_URL:", env.DATABASE_URL);
 console.log("--- ENV DEBUG ---");
+
+// SEED: Ensure Default Admin
+async function seedAdmin() {
+    try {
+        const adminUser = "admin123";
+        const exists = await prisma.user.findUnique({ where: { username: adminUser } });
+        if (!exists) {
+            console.log("⏳ Seeding default admin user (admin123)...");
+            const hash = await bcrypt.hash("123123123", 10);
+            await prisma.user.create({
+                data: {
+                    username: adminUser,
+                    passwordHash: hash,
+                    displayName: "Super Admin",
+                    role: "ADMIN"
+                }
+            });
+            console.log("✅ Default admin user created!");
+        } else {
+            // Ensure Role is ADMIN
+            if (exists.role !== "ADMIN") {
+                await prisma.user.update({ where: { id: exists.id }, data: { role: "ADMIN" } });
+                console.log("✅ Updated admin123 role to ADMIN");
+            }
+        }
+    } catch (e) {
+        console.error("❌ Failed to seed admin:", e);
+    }
+}
+seedAdmin();
 
 app.use(cors({ origin: true, credentials: true })); // Allow all origins for debugging
 app.use(express.json({ limit: "10mb" }));
