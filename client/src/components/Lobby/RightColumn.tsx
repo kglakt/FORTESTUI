@@ -93,7 +93,7 @@ export function RightColumn() {
                                                 {/* Fallback span that shows if image fails (controlled by onError above if we structured it that way, but here we conditionally render. 
                                                     Actually, let's render both if it's a URL, so if IMG fails, we see text.
                                                 */}
-                                                 {isUrl && (
+                                                {isUrl && (
                                                     <span className="absolute inset-0 flex items-center justify-center z-0">
                                                         {initial}
                                                     </span>

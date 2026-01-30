@@ -149,7 +149,7 @@ export function RegisterForm() {
                             <div
                                 className="h-24 w-24 rounded-full border-4 border-white shadow-lg bg-gradient-to-br from-neutral-100 to-white flex items-center justify-center text-5xl overflow-hidden relative"
                             >
-                                {avatar.startsWith("data:") || avatar.startsWith("http") ? (
+                                {avatar.startsWith("data:") || avatar.startsWith("http") || avatar.startsWith("/") ? (
                                     <img src={avatar} alt="Avatar" className="w-full h-full object-cover" />
                                 ) : (
                                     <span>{avatar}</span>
