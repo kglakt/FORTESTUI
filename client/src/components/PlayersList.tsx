@@ -52,8 +52,28 @@ export function PlayersList({ players }: { players: Player[] }) {
                     )}
                 >
                     <div className="flex items-center gap-2">
-                        <div className="h-9 w-9 rounded-full border border-neutral-200 bg-neutral-50 flex items-center justify-center text-lg shrink-0">
-                            {p.user.avatar ?? "🙂"}
+                        <div className="h-9 w-9 rounded-full border border-neutral-200 bg-neutral-50 flex items-center justify-center text-sm font-bold overflow-hidden relative shrink-0">
+                            {(() => {
+                                const avatar = p.user?.avatar;
+                                const isUrl = avatar && (avatar.startsWith("http") || avatar.startsWith("/") || avatar.startsWith("data:"));
+                                const initial = (p.user.displayName || p.user.username || "?")[0]?.toUpperCase();
+
+                                return (
+                                    <>
+                                        <span className="absolute inset-0 flex items-center justify-center z-0">
+                                            {!isUrl ? (avatar || initial) : initial}
+                                        </span>
+                                        {isUrl && (
+                                            <img
+                                                src={avatar}
+                                                alt={p.user.username}
+                                                className="w-full h-full object-cover relative z-10"
+                                                onError={(e) => e.currentTarget.style.display = 'none'}
+                                            />
+                                        )}
+                                    </>
+                                );
+                            })()}
                         </div>
                         <div className="min-w-0">
                             <div className="text-sm font-semibold truncate max-w-[120px] sm:max-w-xs">

@@ -30,7 +30,7 @@ router.post("/", (req, res) => {
 
         const filename = `${crypto.randomUUID()}.${ext}`;
         // Ensure we write to the same place we read from
-        const UPLOAD_ROOT = path.join(__dirname, "../uploads");
+        const UPLOAD_ROOT = path.join(process.cwd(), "uploads");
 
         // Ensure directory exists
         if (!fs.existsSync(UPLOAD_ROOT)) {

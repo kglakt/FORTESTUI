@@ -20,8 +20,9 @@ app.use(cors({ origin: true, credentials: true })); // Allow all origins for deb
 app.use(express.json({ limit: "10mb" }));
 
 // Serve uploads statically
-// Use path relative to the script location to be safe against CWD issues
-const UPLOAD_ROOT = path.join(__dirname, "../uploads");
+// Use process.cwd() to ensure it points to the project root's uploads folder
+const UPLOAD_ROOT = path.join(process.cwd(), "uploads");
+console.log("Serving uploads from:", UPLOAD_ROOT);
 app.use("/uploads", express.static(UPLOAD_ROOT));
 
 app.get("/health", (_req, res) => res.json({ ok: true }));
