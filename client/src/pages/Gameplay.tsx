@@ -390,7 +390,7 @@ export default function Gameplay() {
                                             <div className="flex flex-col h-full justify-between gap-1 sm:gap-2">
 
                                                 {/* My Ticket */}
-                                                <div className="flex-1 w-full flex items-center justify-center min-h-0 py-2 sm:py-4 overflow-y-auto">
+                                                <div className="flex-1 w-full flex items-center justify-center min-h-0 py-2 sm:py-4 overflow-y-auto overflow-x-hidden custom-scrollbar">
                                                     {myTicket ? (
                                                         <div className="w-full max-w-[500px] lg:max-w-2xl flex flex-col items-center">
                                                             <div className="transform transition hover:scale-[1.01] duration-300 w-full mb-4">

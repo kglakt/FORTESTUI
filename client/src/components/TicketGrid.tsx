@@ -94,14 +94,14 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
     const currentColor = COLORS[colorIdx]!;
 
     // Logic to detect Waiting/Suspense Rows (4 matches out of 5 numbers)
-    // Data is linear array of 27 items. 3 rows of 9 items.
-    const rowStatuses = [0, 1, 2].map(rowIdx => {
+    const rowCount = Math.ceil(props.data.length / 9);
+    const rowStatuses = Array.from({ length: rowCount }, (_, rowIdx) => {
         const start = rowIdx * 9;
         const end = start + 9;
         const rowItems = props.data.slice(start, end);
         const numbersInRow = rowItems.filter(n => n !== 0);
         const drawnCount = numbersInRow.reduce((count, n) => count + (props.drawn.has(n) ? 1 : 0), 0);
-        
+
         if (numbersInRow.length > 0 && drawnCount === numbersInRow.length) return "WINNING";
         if (numbersInRow.length > 0 && drawnCount === numbersInRow.length - 1) return "WAITING";
         return "NONE";
@@ -137,13 +137,13 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
                     const rowStatus = rowStatuses[rowIdx];
                     const isWinningRow = rowStatus === "WINNING";
                     const isSuspenseRow = rowStatus === "WAITING";
-                    
+
                     const isMarked = marked.has(n);
-                    
+
                     // Determine if this specific cell is the one we are waiting for in a suspense row
                     // (It's a valid number, and it hasn't been drawn yet)
                     const isWaitingTarget = isSuspenseRow && n !== 0 && !props.drawn.has(n);
-                    
+
                     // Highlight UNMARKED numbers in a winning row (User missed marking it!)
                     const isWinningTarget = isWinningRow && n !== 0 && !isMarked && props.drawn.has(n);
 
@@ -170,7 +170,8 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
                                         // Not Marked
                                         "bg-neutral-50 border border-neutral-100 text-neutral-700 hover:bg-white hover:shadow-md hover:-translate-y-0.5",
                                         // If waiting target (The 1 missing number) -> Extreme highlight
-                                        isWaitingTarget && "bg-yellow-300 border-yellow-500 text-red-600 scale-110 shadow-xl ring-4 ring-red-400 ring-offset-1 animate-[bounce_1s_infinite]",
+                                        // NEW EFFECT: Gradient Background + Beat + Ring + shadow
+                                        isWaitingTarget && "bg-gradient-to-br from-yellow-300 via-orange-400 to-red-500 border-none text-white scale-110 shadow-2xl shadow-orange-500/50 ring-4 ring-yellow-300 ring-offset-2 animate-[pulse_0.5s_cubic-bezier(0.4,0,0.6,1)_infinite]",
                                         // If winning target (Unmarked Winner) -> Extreme highlight GREEN
                                         isWinningTarget && "bg-green-300 border-green-500 text-green-900 scale-110 shadow-xl ring-4 ring-green-400 ring-offset-1 animate-pulse"
                                     )
