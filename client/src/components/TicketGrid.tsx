@@ -94,17 +94,17 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
     const currentColor = COLORS[colorIdx]!;
 
     return (
-        <div className="rounded-3xl border border-neutral-100 bg-white p-3 sm:p-4 shadow-sm">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-2 mb-3 sm:mb-4">
-                <div className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-neutral-500 text-center sm:text-left">Màu đánh dấu</div>
-                <div className="flex flex-wrap gap-1.5 justify-center">
+        <div className="rounded-[1.5rem] border border-neutral-100 bg-white p-4 sm:p-6 shadow-sm">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4 sm:mb-6">
+                <div className="text-sm sm:text-base font-bold uppercase tracking-widest text-neutral-400 text-center sm:text-left">Màu đánh dấu</div>
+                <div className="flex flex-wrap gap-2 justify-center">
                     {COLORS.map((c, i) => (
                         <button
                             key={i}
                             className={clsx(
-                                "h-4 w-4 sm:h-5 sm:w-5 rounded-full transition-transform active:scale-95",
+                                "w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 transition-all hover:scale-110 shadow-sm active:scale-95",
                                 c.class.replace("text-white", ""),
-                                i === colorIdx ? "ring-2 ring-offset-2 ring-neutral-900 scale-110" : "opacity-40 hover:opacity-100 scale-100"
+                                i === colorIdx ? "ring-2 ring-offset-2 ring-neutral-300 scale-110" : "opacity-70 hover:opacity-100 scale-100"
                             )}
                             onClick={() => setColorIdx(i)}
                             title={c.name}
@@ -113,7 +113,7 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
                 </div>
             </div>
 
-            <div className="grid grid-cols-9 gap-1 sm:gap-1.5">
+            <div className="grid grid-cols-9 gap-1.5 sm:gap-2">
                 {props.data.map((n, i) => {
                     const isMarked = marked.has(n);
                     const isDrawn = props.drawn.has(n);
@@ -125,10 +125,11 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
                         <button
                             key={i}
                             className={clsx(
-                                "aspect-[3/4] rounded-lg sm:rounded-xl flex items-center justify-center text-sm sm:text-lg font-bold transition-all duration-200",
+                                "aspect-[3/4] rounded-xl flex items-center justify-center text-lg sm:text-2xl font-bold transition-all duration-200",
                                 isMarked
-                                    ? clsx(currentColor.class, "shadow-md scale-105")
-                                    : "bg-neutral-50 text-neutral-700 hover:bg-neutral-100"
+                                    ? clsx(currentColor.class, "shadow-lg scale-105 ring-2 ring-white ring-opacity-50")
+                                    : "bg-neutral-50 border border-neutral-100 text-neutral-700 hover:bg-white hover:shadow-md hover:-translate-y-0.5",
+                                !isMarked && isDrawn && "bg-yellow-50 border-yellow-200 text-yellow-700 animate-pulse" // Hint if missed
                             )}
                             onClick={() => {
                                 setMarked(prev => {
@@ -140,9 +141,6 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
                             }}
                         >
                             {n}
-                            {/* {isDrawn && !isMarked && (
-                                <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                            )} */}
                         </button>
                     );
                 })}

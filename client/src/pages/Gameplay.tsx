@@ -242,7 +242,7 @@ export default function Gameplay() {
     const suspenseList = Object.values(groupedSuspense) as { username: string, waitingNumbers: (string | number)[] }[];
 
     return (
-        <div className={`flex flex-col h-screen w-full overflow-hidden font-sans text-neutral-900 transition-colors duration-700 ease-in-out ${preset}`}>
+        <div className={`flex flex-col h-[100dvh] w-full overflow-hidden font-sans text-neutral-900 transition-colors duration-700 ease-in-out ${preset}`}>
             {/* Header Layer */}
             <div className="flex-none z-50 relative">
                 <TopBar roomCode={auth?.roomCode} />
@@ -269,10 +269,10 @@ export default function Gameplay() {
 
                 {/* CENTER: Game Area */}
                 <div className="flex-1 h-full relative flex flex-col min-w-0 z-10 bg-transparent">
-                    <main className="flex-1 overflow-y-auto custom-scrollbar relative">
-                        <div className="flex flex-col items-center w-full max-w-5xl mx-auto min-h-full p-4 lg:p-8 pb-10">
+                    <main className="flex-1 overflow-hidden relative flex flex-col">
+                        <div className="flex flex-col items-center w-full max-w-5xl mx-auto h-full p-2 lg:p-4">
                             {/* Wrapper to center content vertically if short */}
-                            <div className="flex-1 w-full flex flex-col items-center justify-center">
+                            <div className="flex-1 w-full flex flex-col items-center justify-center min-h-0">
 
                                 {/* Content Logic */}
                                 <div className="flex-1 w-full flex flex-col items-center">
@@ -390,18 +390,18 @@ export default function Gameplay() {
                                             <div className="flex flex-col h-full justify-between gap-1 sm:gap-2">
 
                                                 {/* My Ticket */}
-                                                <div className="flex-1 w-full flex items-center justify-center min-h-0">
+                                                <div className="flex-1 w-full flex items-center justify-center min-h-0 py-2 sm:py-4 overflow-y-auto">
                                                     {myTicket ? (
-                                                        <div className="w-full max-w-[400px] lg:max-w-md flex flex-col items-center">
-                                                            <div className="transform transition hover:scale-[1.01] duration-300 w-full">
-                                                                <div className="bg-white p-1.5 rounded-[1.5rem] shadow-xl shadow-neutral-200/50 border border-neutral-100">
+                                                        <div className="w-full max-w-[500px] lg:max-w-2xl flex flex-col items-center">
+                                                            <div className="transform transition hover:scale-[1.01] duration-300 w-full mb-4">
+                                                                <div className="bg-white p-2 rounded-[2rem] shadow-2xl shadow-neutral-200/50 border border-neutral-100 ring-4 ring-neutral-50/50">
                                                                     <TicketPreview data={myTicket.data} drawn={drawnSet} />
                                                                 </div>
                                                             </div>
-                                                            <div className="mt-3 shrink-0">
+                                                            <div className="shrink-0 pb-4">
                                                                 <Button
-                                                                    size="lg"
-                                                                    className="rounded-full h-12 px-10 text-xl font-black tracking-widest bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white shadow-lg shadow-red-200 hover:shadow-xl hover:-translate-y-0.5 transition-all active:scale-95"
+                                                                    size="xl"
+                                                                    className="rounded-full h-16 px-16 text-2xl font-black tracking-[0.2em] bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white shadow-xl shadow-red-600/30 hover:shadow-2xl hover:shadow-red-600/40 hover:-translate-y-1 transition-all duration-300 active:scale-95 animate-pulse-slow ring-4 ring-red-100"
                                                                     onClick={handleBingo}
                                                                 >
                                                                     KINH!
@@ -530,47 +530,39 @@ export default function Gameplay() {
                 </button>
             )}
 
-            {/* Suspense Alert */}
+            {/* Suspense Alert Floating Bar - VERY PROMINENT */}
             {suspenseList.length > 0 && (
-                <div className="fixed inset-0 z-[100] flex items-start justify-center pt-24 pointer-events-none">
-                    <div className="pointer-events-auto bg-white/95 backdrop-blur-md text-neutral-900 w-[90%] max-w-md rounded-[2rem] shadow-2xl border-4 border-yellow-400 p-6 animate-in slide-in-from-top-10 fade-in duration-300">
-                        <div className="flex justify-between items-center mb-6 border-b border-neutral-100 pb-4">
-                            <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center text-2xl animate-pulse">🔥</div>
-                                <div className="flex flex-col">
-                                    <h3 className="text-xl font-black uppercase text-yellow-600 leading-none">CÓ BIẾN!</h3>
-                                    <span className="text-neutral-400 font-bold text-xs uppercase tracking-wider">Có {suspenseList.length} người chờ kinh</span>
-                                </div>
+                <div className="fixed top-20 left-1/2 transform -translate-x-1/2 z-[90] pointer-events-none w-full max-w-3xl px-4 flex flex-col items-center">
+                    <div className="bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 p-1 rounded-full shadow-2xl animate-in slide-in-from-top-10 fade-in zoom-in duration-500 pointer-events-auto">
+                        <div className="bg-white/95 backdrop-blur-md rounded-full px-8 py-3 flex items-center gap-4 border border-white/50 shadow-inner">
+                            <span className="flex h-3 w-3 relative">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                            </span>
+                            <div className="flex flex-col items-start mr-4">
+                                <span className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Hàng chờ KINH</span>
+                                <span className="text-sm font-bold text-neutral-800">
+                                    Có <strong className="text-red-600 text-lg">{suspenseList.length}</strong> người đang đợi số
+                                </span>
                             </div>
-                            <button onClick={handleCloseSuspense} className="w-10 h-10 rounded-full bg-neutral-100 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-600 flex items-center justify-center text-xl font-bold transition-colors">✕</button>
-                        </div>
-
-                        <div className="space-y-3 max-h-[50vh] overflow-y-auto custom-scrollbar pr-1">
-                            {suspenseList.map((userAlert, idx) => {
-                                const username = userAlert.username;
-                                return (
-                                    <div key={idx} className="flex items-center justify-between bg-neutral-50 border border-neutral-100 p-3 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-neutral-900 font-black border border-neutral-100 text-sm">
-                                                {username.charAt(0).toUpperCase()}
-                                            </div>
-                                            <span className="font-bold text-lg text-neutral-800">{username}</span>
-                                        </div>
-                                        <div className="flex flex-col items-end">
-                                            <span className="text-[10px] text-neutral-400 font-extrabold uppercase tracking-widest mb-0.5">Đợi</span>
-                                            <div className="flex gap-1 flex-wrap justify-end max-w-[150px]">
-                                                {userAlert.waitingNumbers.map((num, nIdx) => (
-                                                    <span key={nIdx} className="text-kido-red-600 font-black text-lg bg-red-50 px-2 py-0.5 rounded-lg border border-red-100 shadow-sm">{num}</span>
-                                                ))}
-                                            </div>
+                            
+                            <div className="flex -space-x-3 items-center">
+                                {suspenseList.slice(0, 5).map((u, i) => (
+                                    <div key={i} className="w-10 h-10 rounded-full border-2 border-white bg-neutral-100 flex items-center justify-center font-bold text-xs text-neutral-600 shadow-md relative group cursor-help">
+                                        {u.username.charAt(0).toUpperCase()}
+                                        <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-black text-white text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap pointer-events-none transition-opacity">
+                                            Đợi: {u.waitingNumbers.join(", ")}
                                         </div>
                                     </div>
-                                );
-                            })}
-                        </div>
+                                ))}
+                                {suspenseList.length > 5 && (
+                                    <div className="w-10 h-10 rounded-full border-2 border-white bg-neutral-200 flex items-center justify-center font-bold text-xs text-neutral-600 shadow-md">
+                                        +{suspenseList.length - 5}
+                                    </div>
+                                )}
+                            </div>
 
-                        <div className="mt-6 pt-2 text-center">
-                            <button onClick={handleCloseSuspense} className="text-xs font-bold text-neutral-400 hover:text-neutral-600 uppercase tracking-widest py-2 px-4 rounded-full hover:bg-neutral-100 transition-colors">Đóng thông báo</button>
+                            <button onClick={handleCloseSuspense} className="ml-4 w-8 h-8 rounded-full hover:bg-neutral-100 flex items-center justify-center text-neutral-400 transition-colors">✕</button>
                         </div>
                     </div>
                 </div>
