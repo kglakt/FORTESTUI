@@ -34,8 +34,14 @@ fi
 
 # 5b. Chạy migration database (QUAN TRỌNG)
 echo "🗄️ Đang chạy migration database..."
-# Chỉ định schema để đảm bảo đúng file
-npx prisma migrate deploy --schema=server/prisma/schema.prisma
+cd server
+# Cấp quyền cho file DB nếu có
+if [ -f "dev.db" ]; then
+    chmod 777 dev.db
+fi
+# Chạy migration (sẽ tự load .env trong folder server)
+npx prisma migrate deploy
+cd ..
 
 # 6. Cập nhật Nginx Config (Quan trọng để fix lỗi 405)
 echo "🌐 Cập nhật Nginx Configuration..."
