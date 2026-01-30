@@ -530,7 +530,7 @@ export default function Gameplay() {
                 </button>
             )}
 
-{/* Suspense Alert */}
+            {/* Suspense Alert */}
             {suspenseList.length > 0 && (
                 <div className="fixed inset-0 z-[100] flex items-start justify-center pt-24 pointer-events-none">
                     <div className="pointer-events-auto bg-white/95 backdrop-blur-md text-neutral-900 w-[90%] max-w-md rounded-[2rem] shadow-2xl border-4 border-yellow-400 p-6 animate-in slide-in-from-top-10 fade-in duration-300">

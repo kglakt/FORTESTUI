@@ -40,20 +40,20 @@ export function CenterColumn({ socket, onJoin }: { socket: any, onJoin: (code: s
     };
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full items-stretch">
             {/* Card A: Join Room */}
-            <Card className="flex flex-col bg-white/90 border-white shadow-xl shadow-blue-900/5 hover:shadow-2xl transition-all duration-300 group cursor-pointer hover:-translate-y-1">
-                <CardHeader>
-                    <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition-transform">
+            <Card className="flex flex-col h-full bg-white/90 border-white shadow-xl shadow-blue-900/5 hover:shadow-2xl transition-all duration-300 group cursor-pointer hover:-translate-y-1">
+                <CardHeader className="pb-2">
+                    <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform shadow-sm">
                         🎫
                     </div>
-                    <CardTitle className="text-xl font-bold text-neutral-800">Tham gia phòng</CardTitle>
-                    <CardDescription>Nhập mã phòng từ người tổ chức</CardDescription>
+                    <CardTitle className="text-xl font-bold text-neutral-900">Tham gia phòng</CardTitle>
+                    <CardDescription className="text-base text-neutral-500 font-medium">Nhập mã phòng từ người tổ chức</CardDescription>
                 </CardHeader>
-                <CardContent className="flex-1">
+                <CardContent className="flex-1 flex flex-col justify-center py-6">
                     <Input
-                        placeholder="Mã phòng (VD: A1B2)"
-                        className="text-center font-mono text-lg uppercase tracking-widest h-12 border-neutral-200 bg-neutral-50 focus:bg-white"
+                        placeholder="MÃ PHÒNG (VD: A1B2)"
+                        className="text-center text-xl font-black uppercase tracking-[0.2em] h-14 border-neutral-200 bg-neutral-50 focus:bg-white focus:ring-2 focus:ring-blue-200 transition-all placeholder:font-bold placeholder:text-neutral-300 placeholder:tracking-normal"
                         maxLength={6}
                         value={joinCode}
                         onChange={e => setJoinCode(e.target.value)}
@@ -62,9 +62,9 @@ export function CenterColumn({ socket, onJoin }: { socket: any, onJoin: (code: s
                         onBlur={handleBlur}
                     />
                 </CardContent>
-                <CardFooter>
+                <CardFooter className="pt-0">
                     <Button
-                        className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/20"
+                        className="w-full h-12 text-base font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/20 active:scale-95 transition-all"
                         onClick={handleJoin}
                         disabled={!joinCode || isLoading}
                     >
@@ -74,22 +74,22 @@ export function CenterColumn({ socket, onJoin }: { socket: any, onJoin: (code: s
             </Card>
 
             {/* Card B: Create Room */}
-            <Card className="flex flex-col bg-white/90 border-white shadow-xl shadow-red-900/5 hover:shadow-2xl transition-all duration-300 group cursor-pointer hover:-translate-y-1">
-                <CardHeader>
-                    <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition-transform">
+            <Card className="flex flex-col h-full bg-white/90 border-white shadow-xl shadow-red-900/5 hover:shadow-2xl transition-all duration-300 group cursor-pointer hover:-translate-y-1">
+                <CardHeader className="pb-2">
+                    <div className="w-14 h-14 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform shadow-sm">
                         👑
                     </div>
-                    <CardTitle className="text-xl font-bold text-neutral-800">Tạo phòng mới</CardTitle>
-                    <CardDescription>Tổ chức trò chơi cho bạn bè</CardDescription>
+                    <CardTitle className="text-xl font-bold text-neutral-900">Tạo phòng mới</CardTitle>
+                    <CardDescription className="text-base text-neutral-500 font-medium">Tổ chức trò chơi cho bạn bè</CardDescription>
                 </CardHeader>
-                <CardContent className="flex-1 flex items-center justify-center px-4">
-                    <p className="text-center text-gray-500 text-sm">
+                <CardContent className="flex-1 flex flex-col justify-center px-6 py-6">
+                    <p className="text-center text-neutral-400 font-medium text-base leading-relaxed">
                         Tự tạo phòng chơi, tùy chỉnh luật lệ và làm Host cho mọi người!
                     </p>
                 </CardContent>
-                <CardFooter>
+                <CardFooter className="pt-0">
                     <Button
-                        className="w-full h-11 bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-600/20"
+                        className="w-full h-12 text-base font-bold bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-600/20 active:scale-95 transition-all"
                         onClick={handleCreateContinue}
                     >
                         Tạo phòng ngay
