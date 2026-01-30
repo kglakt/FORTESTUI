@@ -32,7 +32,27 @@ if [ -d "server/prisma" ]; then
     chmod -R 777 server/prisma
 fi
 
-# 6. Restart PM2 (Backend)
+# 6. Cập nhật Nginx Config (Quan trọng để fix lỗi 405)
+echo "🌐 Cập nhật Nginx Configuration..."
+NGINX_CONF_NAME="loto-kido.conf"
+sudo cp nginx/$NGINX_CONF_NAME /etc/nginx/sites-available/$NGINX_CONF_NAME || echo "⚠️ Cảnh báo: Không thể copy config nginx (run with sudo?)"
+
+# Tạo symlink nếu chưa có
+if [ ! -f /etc/nginx/sites-enabled/$NGINX_CONF_NAME ]; then
+    echo "🔗 Tạo symlink cho Nginx..."
+    sudo ln -s /etc/nginx/sites-available/$NGINX_CONF_NAME /etc/nginx/sites-enabled/ || echo "⚠️ Không thể tạo symlink"
+fi
+
+# Reload Nginx
+echo "🔄 Reloading Nginx..."
+if sudo nginx -t; then
+    sudo systemctl reload nginx
+    echo "✅ Nginx reloaded thành công!"
+else
+    echo "❌ Lỗi cú pháp Nginx, không reload server!"
+fi
+
+# 7. Restart PM2 (Backend)
 echo "🔄 Restarting Server..."
 cd server
 # Reload nếu app đang chạy, hoặc start mới nếu chưa
