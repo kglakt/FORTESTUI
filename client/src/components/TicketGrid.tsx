@@ -95,13 +95,16 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
 
     // Logic to detect Waiting/Suspense Rows (4 matches out of 5 numbers)
     // Data is linear array of 27 items. 3 rows of 9 items.
-    const suspenseRows = [0, 1, 2].map(rowIdx => {
+    const rowStatuses = [0, 1, 2].map(rowIdx => {
         const start = rowIdx * 9;
         const end = start + 9;
         const rowItems = props.data.slice(start, end);
         const numbersInRow = rowItems.filter(n => n !== 0);
         const drawnCount = numbersInRow.reduce((count, n) => count + (props.drawn.has(n) ? 1 : 0), 0);
-        return numbersInRow.length > 0 && drawnCount === numbersInRow.length - 1; // Waiting for 1 last number
+        
+        if (numbersInRow.length > 0 && drawnCount === numbersInRow.length) return "WINNING";
+        if (numbersInRow.length > 0 && drawnCount === numbersInRow.length - 1) return "WAITING";
+        return "NONE";
     });
 
     return (
@@ -131,34 +134,45 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
             <div className="grid grid-cols-9 gap-1 sm:gap-2">
                 {props.data.map((n, i) => {
                     const rowIdx = Math.floor(i / 9);
-                    const isSuspenseRow = suspenseRows[rowIdx];
+                    const rowStatus = rowStatuses[rowIdx];
+                    const isWinningRow = rowStatus === "WINNING";
+                    const isSuspenseRow = rowStatus === "WAITING";
+                    
                     const isMarked = marked.has(n);
+                    
                     // Determine if this specific cell is the one we are waiting for in a suspense row
                     // (It's a valid number, and it hasn't been drawn yet)
                     const isWaitingTarget = isSuspenseRow && n !== 0 && !props.drawn.has(n);
+                    
+                    // Highlight UNMARKED numbers in a winning row (User missed marking it!)
+                    const isWinningTarget = isWinningRow && n !== 0 && !isMarked && props.drawn.has(n);
 
                     if (n === 0) {
                         // Highlight empty cells in a suspense row lightly to connect the row visually
-                        return <div key={i} className={clsx(isSuspenseRow && "bg-yellow-100/50 rounded-sm animate-pulse")} />;
+                        return <div key={i} className={clsx((isSuspenseRow || isWinningRow) && "bg-yellow-100/50 rounded-sm animate-pulse")} />;
                     }
                     return (
                         <button
                             key={i}
                             className={clsx(
                                 "aspect-[3/4] rounded-lg sm:rounded-xl flex items-center justify-center text-base sm:text-2xl font-bold transition-all duration-200 relative",
-                                isSuspenseRow ? "z-20" : "z-10",
+                                (isSuspenseRow || isWinningRow) ? "z-20" : "z-10",
                                 isMarked
                                     ? clsx(
                                         currentColor.class,
                                         "shadow-lg scale-105",
                                         // If marked AND suspense row -> Gold Ring Pulse
-                                        isSuspenseRow ? "ring-4 ring-yellow-400 ring-offset-1 animate-pulse" : "ring-1 sm:ring-2 ring-white ring-opacity-50"
+                                        isSuspenseRow ? "ring-4 ring-yellow-400 ring-offset-1 animate-pulse" : "ring-1 sm:ring-2 ring-white ring-opacity-50",
+                                        // Winner Ring
+                                        isWinningRow && "ring-4 ring-green-500 ring-offset-1 shadow-green-200"
                                     )
                                     : clsx(
                                         // Not Marked
                                         "bg-neutral-50 border border-neutral-100 text-neutral-700 hover:bg-white hover:shadow-md hover:-translate-y-0.5",
                                         // If waiting target (The 1 missing number) -> Extreme highlight
-                                        isWaitingTarget && "bg-yellow-300 border-yellow-500 text-red-600 scale-110 shadow-xl ring-4 ring-red-400 ring-offset-1 animate-[bounce_1s_infinite]"
+                                        isWaitingTarget && "bg-yellow-300 border-yellow-500 text-red-600 scale-110 shadow-xl ring-4 ring-red-400 ring-offset-1 animate-[bounce_1s_infinite]",
+                                        // If winning target (Unmarked Winner) -> Extreme highlight GREEN
+                                        isWinningTarget && "bg-green-300 border-green-500 text-green-900 scale-110 shadow-xl ring-4 ring-green-400 ring-offset-1 animate-pulse"
                                     )
                             )}
                             onClick={() => {
@@ -174,6 +188,9 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
                             {/* Star icon for waiting target */}
                             {isWaitingTarget && (
                                 <span className="absolute -top-2 -right-2 text-xl animate-spin-slow">⭐</span>
+                            )}
+                            {isWinningTarget && (
+                                <span className="absolute -top-2 -right-2 text-xl animate-bounce">🏆</span>
                             )}
                         </button>
                     );

@@ -251,7 +251,7 @@ export default function Gameplay() {
             {/* Content Area */}
             <div className="flex flex-1 w-full overflow-hidden relative">
                 {/* LEFT: Control Board (Desktop) */}
-                <div className="hidden lg:flex w-[320px] shrink-0 h-full z-30 relative shadow-xl flex-col bg-white border-r border-neutral-200">
+                <div className="hidden lg:flex lg:w-80 xl:w-96 2xl:w-[420px] shrink-0 h-full z-30 relative shadow-xl flex-col bg-white/90 backdrop-blur-md border-r border-neutral-200 transition-all duration-500 ease-in-out">
                     <ControlBoard
                         roomName={state?.room?.name || "Lô Tô"}
                         roomCode={auth?.roomCode || ""}
@@ -439,13 +439,13 @@ export default function Gameplay() {
                 </div>
 
                 {/* RIGHT: Chat & Players (Desktop) */}
-                <div className="hidden lg:flex w-80 shrink-0 h-full border-l border-neutral-200 bg-white z-20 flex-col">
+                <div className="hidden lg:flex lg:w-80 xl:w-96 2xl:w-[420px] shrink-0 h-full border-l border-neutral-200 bg-white/90 backdrop-blur-md z-20 flex-col transition-all duration-500 ease-in-out">
                     <div className="h-[60%] border-b border-neutral-200 relative">
                         <ChatWidget socket={socket} messages={chat} className="h-full border-none shadow-none rounded-none bg-transparent" />
                     </div>
 
                     <div className="flex-1 flex flex-col min-h-0 bg-neutral-50/50">
-                        <div className="p-3 border-b border-neutral-200 bg-white flex justify-between items-center shadow-sm z-10 shrink-0">
+                        <div className="p-3 border-b border-neutral-200 bg-white/50 flex justify-between items-center shadow-sm z-10 shrink-0">
                             <span className="font-black text-xs uppercase tracking-wider text-neutral-500">Người Chơi ({players.length})</span>
                         </div>
                         <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-2">
