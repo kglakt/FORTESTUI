@@ -4,7 +4,10 @@ const BASE = import.meta.env.VITE_SERVER_URL || "";
 
 async function json<T>(res: Response): Promise<T> {
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw { ...data, status: res.status };
+    if (!res.ok) {
+        console.error("API Error:", res.status, res.statusText, data);
+        throw { ...data, status: res.status };
+    }
     return data as T;
 }
 

@@ -19,23 +19,35 @@ router.get("/users", async (req, res) => {
     const search = (req.query.search as string) ?? "";
     const skip = (page - 1) * limit;
 
-    const where: any = {};
-    if (search) {
-        where.username = { contains: search };
+    try {
+        const where: any = {};
+        if (search) {
+            where.username = { contains: search };
+        }
+
+        const [total, users] = await Promise.all([
+            prisma.user.count({ where }),
+            prisma.user.findMany({
+                where,
+                skip,
+                take: limit,
+                orderBy: { createdAt: "desc" },
+                select: {
+                    id: true,
+                    username: true,
+                    displayName: true,
+                    role: true,
+                    isBanned: true,
+                    createdAt: true
+                }
+            })
+        ]);
+
+        res.json({ data: users || [], meta: { total, page, limit } });
+    } catch (e: any) {
+        console.error("[Admin API Error] GET /users:", e);
+        res.status(500).json({ error: "Internal Server Error", details: e?.message });
     }
-
-    const [total, users] = await Promise.all([
-        prisma.user.count({ where }),
-        prisma.user.findMany({
-            where,
-            skip,
-            take: limit,
-            orderBy: { createdAt: "desc" },
-            select: { id: true, username: true, displayName: true, role: true, isBanned: true, createdAt: true } as any
-        })
-    ]);
-
-    res.json({ data: users, meta: { total, page, limit } });
 });
 
 router.post("/users/:id/ban", async (req, res) => {
@@ -68,27 +80,32 @@ router.post("/users/:id/ban", async (req, res) => {
 
 // === ROOMS ===
 router.get("/rooms", async (req, res) => {
-    // Fetch active rooms from DB
-    const rooms = await prisma.room.findMany({
-        where: { status: { in: ["LOBBY", "TICKET_SELECT", "IN_GAME"] } },
-        include: {
-            adminUser: { select: { username: true } },
-            members: true
-        },
-        orderBy: { createdAt: "desc" }
-    });
+    try {
+        // Fetch active rooms from DB
+        const rooms = await prisma.room.findMany({
+            where: { status: { in: ["LOBBY", "TICKET_SELECT", "IN_GAME"] } },
+            include: {
+                adminUser: { select: { username: true } },
+                members: true
+            },
+            orderBy: { createdAt: "desc" }
+        });
 
-    const mapped = rooms.map(r => ({
-        id: r.id,
-        code: r.code,
-        name: r.name,
-        status: r.status,
-        host: r.adminUser.username,
-        playerCount: r.members.length,
-        createdAt: r.createdAt
-    }));
+        const mapped = rooms.map(r => ({
+            id: r.id,
+            code: r.code,
+            name: r.name,
+            status: r.status,
+            host: r.adminUser.username,
+            playerCount: r.members.length,
+            createdAt: r.createdAt
+        }));
 
-    res.json({ data: mapped });
+        res.json({ data: mapped || [] });
+    } catch (e: any) {
+        console.error("[Admin API Error] GET /rooms:", e);
+        res.status(500).json({ error: "Internal Server Error", details: e?.message });
+    }
 });
 
 router.post("/rooms/:code/close", async (req, res) => {
