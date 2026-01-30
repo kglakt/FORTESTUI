@@ -56,6 +56,10 @@ if [ ! -f /etc/nginx/sites-enabled/$NGINX_CONF_NAME ]; then
     sudo ln -s /etc/nginx/sites-available/$NGINX_CONF_NAME /etc/nginx/sites-enabled/ || echo "⚠️ Không thể tạo symlink"
 fi
 
+# DEBUG: In ra nội dung config đang check
+echo "📄 Nội dung config Nginx đang được sử dụng ($NGINX_CONF_NAME):"
+sudo cat /etc/nginx/sites-available/$NGINX_CONF_NAME
+
 # Kiểm tra cú pháp trước khi restart
 echo "🔍 Kiểm tra cú pháp Nginx..."
 if sudo nginx -t; then
