@@ -75,9 +75,13 @@ export function ActivityFeed() {
                         </div>
                     ) : (
                         <div className="space-y-3 pt-2">
-                            {activities.map((item) => (
-                                <div key={item.id} className="flex gap-3 text-sm items-start animate-fade-in group">
-                                    <div className="mt-0.5 shrink-0 bg-white/80 p-1 rounded-full shadow-sm">
+                            {activities.map((item, idx) => (
+                                <div 
+                                    key={item.id} 
+                                    className="flex gap-3 text-sm items-start animate-up group p-2 rounded-lg hover:bg-white/40 transition-colors"
+                                    style={{ animationDelay: `${idx * 50}ms` }}
+                                >
+                                    <div className="mt-0.5 shrink-0 bg-white/80 p-1 rounded-full shadow-sm group-hover:scale-110 transition-transform">
                                         {getIcon(item.type)}
                                     </div>
                                     <div className="flex-1 min-w-0">

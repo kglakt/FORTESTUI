@@ -63,10 +63,10 @@ export default function UserManagement() {
                 />
             </div>
 
-            <div className="bg-white rounded-lg shadow overflow-hidden border">
+            <div className="bg-white rounded-lg shadow-lg overflow-hidden border border-gray-100 animate-in">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
-                        <thead className="bg-gray-50 border-b">
+                        <thead className="bg-gray-50/50 border-b border-gray-100">
                             <tr>
                                 <th className="p-4 font-medium text-gray-500 text-sm uppercase tracking-wider">Người chơi</th>
                                 <th className="p-4 font-medium text-gray-500 text-sm uppercase tracking-wider">Vai trò</th>
@@ -75,24 +75,24 @@ export default function UserManagement() {
                                 <th className="p-4 font-medium text-gray-500 text-sm uppercase tracking-wider text-right">Hành động</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100">
+                        <tbody className="divide-y divide-gray-50">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={5} className="p-8 text-center text-gray-500">Đang tải dữ liệu...</td>
+                                    <td colSpan={5} className="p-8 text-center text-gray-500 animate-pulse">Đang tải dữ liệu...</td>
                                 </tr>
                             ) : (!users || users.length === 0) ? (
                                 <tr>
                                     <td colSpan={5} className="p-8 text-center text-gray-500">Không tìm thấy người dùng nào</td>
                                 </tr>
                             ) : (
-                                users.map(u => (
-                                    <tr key={u.id} className="hover:bg-gray-50 transition-colors">
+                                users.map((u, idx) => (
+                                    <tr key={u.id} className="hover:bg-blue-50/50 transition-all duration-200 animate-up" style={{ animationDelay: `${idx * 50}ms` }}>
                                         <td className="p-4">
                                             <div className="font-semibold text-gray-900">{u.displayName || "Chưa đặt tên"}</div>
                                             <div className="text-sm text-gray-500">@{u.username}</div>
                                         </td>
                                         <td className="p-4">
-                                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${u.role === 'ADMIN' ? 'bg-purple-100 text-purple-800' : 'bg-blue-100 text-blue-800'}`}>
+                                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium shadow-sm border ${u.role === 'ADMIN' ? 'bg-purple-100 text-purple-800 border-purple-200' : 'bg-blue-100 text-blue-800 border-blue-200'}`}>
                                                 {u.role}
                                             </span>
                                         </td>
@@ -101,11 +101,11 @@ export default function UserManagement() {
                                         </td>
                                         <td className="p-4">
                                             {u.isBanned ? (
-                                                <span className="inline-flex items-center gap-1 text-red-700 bg-red-50 px-2 py-1 rounded text-xs font-semibold">
+                                                <span className="inline-flex items-center gap-1 text-red-700 bg-red-50 px-2 py-1 rounded text-xs font-semibold border border-red-100 shadow-sm">
                                                     ⛔ Bị khóa
                                                 </span>
                                             ) : (
-                                                <span className="inline-flex items-center gap-1 text-green-700 bg-green-50 px-2 py-1 rounded text-xs font-semibold">
+                                                <span className="inline-flex items-center gap-1 text-green-700 bg-green-50 px-2 py-1 rounded text-xs font-semibold border border-green-100 shadow-sm">
                                                     ✅ Hoạt động
                                                 </span>
                                             )}
@@ -117,7 +117,7 @@ export default function UserManagement() {
                                                     variant={u.isBanned ? "outline" : "destructive"}
                                                     disabled={actionLoading === u.id}
                                                     onClick={() => handleBan(u.id, u.isBanned, u.username)}
-                                                    className="h-8"
+                                                    className="h-8 transition-all hover:scale-105"
                                                 >
                                                     {actionLoading === u.id ? "..." : (u.isBanned ? "Mở khóa" : "Khóa")}
                                                 </Button>

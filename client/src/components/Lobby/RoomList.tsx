@@ -95,7 +95,7 @@ export function RoomList({ onJoin }: { onJoin: (code: string) => void }) {
                         </div>
                     ) : (
                         <table className="w-full text-sm text-left">
-                            <thead className="text-xs text-muted-foreground bg-black/5 sticky top-0 backdrop-blur-sm">
+                            <thead className="text-xs text-muted-foreground bg-black/5 sticky top-0 backdrop-blur-sm z-10">
                                 <tr>
                                     <th className="px-4 py-2 font-medium">Mã</th>
                                     <th className="px-4 py-2 font-medium">Tên phòng</th>
@@ -106,8 +106,12 @@ export function RoomList({ onJoin }: { onJoin: (code: string) => void }) {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-black/5">
-                                {filteredRooms.map((room) => (
-                                    <tr key={room.id} className="hover:bg-white/40 transition-colors">
+                                {filteredRooms.map((room, idx) => (
+                                    <tr 
+                                        key={room.id} 
+                                        className="hover:bg-white/40 transition-colors animate-up"
+                                        style={{ animationDelay: `${idx * 50}ms` }}
+                                    >
                                         <td className="px-4 py-3 font-mono font-bold text-primary-600">{room.code}</td>
                                         <td className="px-4 py-3 font-medium text-gray-800">{room.name}</td>
                                         <td className="px-4 py-3 text-gray-600">{room.hostName}</td>
@@ -123,7 +127,7 @@ export function RoomList({ onJoin }: { onJoin: (code: string) => void }) {
                                             <Button
                                                 size="sm"
                                                 variant="secondary"
-                                                className="h-7 text-xs bg-primary-100 hover:bg-primary-200 text-primary-700"
+                                                className="h-7 text-xs bg-primary-100 hover:bg-primary-200 text-primary-700 hover:scale-105 transition-transform"
                                                 onClick={() => onJoin(room.code)}
                                             >
                                                 Vào <LogIn className="w-3 h-3 ml-1" />
