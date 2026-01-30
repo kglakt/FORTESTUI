@@ -3,7 +3,7 @@ module.exports = {
         {
             name: "loto-server",
             script: "dist/index.js",
-            cwd: "./", 
+            cwd: "./",
             env: {
                 NODE_ENV: "production",
                 PORT: "9001"

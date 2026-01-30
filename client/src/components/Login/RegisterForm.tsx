@@ -64,7 +64,7 @@ export function RegisterForm() {
         const hasUpperCase = /[A-Z]/.test(password);
         const hasNumber = /\d/.test(password);
         const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
-        
+
         if (!hasUpperCase || !hasNumber || !hasSpecialChar) {
             toast.error("Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 số và 1 ký tự đặc biệt");
             return;
