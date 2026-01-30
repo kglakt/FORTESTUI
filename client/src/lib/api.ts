@@ -95,14 +95,14 @@ export async function setupAdmin(token: string, adminKey: string) {
 }
 
 export async function getAdminUsers(token: string, page = 1, search = "") {
-    const res = await fetch(`${BASE}/admin/users?page=${page}&search=${search}`, {
+    const res = await fetch(`${BASE}/api/admin/users?page=${page}&search=${search}`, {
         headers: { authorization: `Bearer ${token}` }
     });
     return json<{ data: any[], meta: any }>(res);
 }
 
 export async function banUser(token: string, userId: string, banned: boolean) {
-    const res = await fetch(`${BASE}/admin/users/${userId}/ban`, {
+    const res = await fetch(`${BASE}/api/admin/users/${userId}/ban`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
         body: JSON.stringify({ banned })
@@ -111,14 +111,14 @@ export async function banUser(token: string, userId: string, banned: boolean) {
 }
 
 export async function getAdminRooms(token: string) {
-    const res = await fetch(`${BASE}/admin/rooms`, {
+    const res = await fetch(`${BASE}/api/admin/rooms`, {
         headers: { authorization: `Bearer ${token}` }
     });
     return json<{ data: any[] }>(res);
 }
 
 export async function closeRoom(token: string, roomCode: string) {
-    const res = await fetch(`${BASE}/admin/rooms/${roomCode}/close`, {
+    const res = await fetch(`${BASE}/api/admin/rooms/${roomCode}/close`, {
         method: "POST",
         headers: { authorization: `Bearer ${token}` }
     });

@@ -74,7 +74,7 @@ app.use((req, res, next) => {
 app.use("/auth", authRoutes);
 app.use("/leaderboard", leaderboardRoutes);
 app.use("/upload", uploadRoutes);
-app.use("/admin", adminRoutes);
+app.use("/api/admin", adminRoutes);
 
 process.on("uncaughtException", (err) => {
     console.error("Uncaught Exception:", err);
