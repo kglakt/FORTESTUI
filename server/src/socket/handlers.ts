@@ -276,16 +276,19 @@ export function registerSocketHandlers(io: Server) {
     io.on("connection", async (socket: AuthedSocket) => {
         const userId = socket.data.userId;
 
+        // Fetch latest user info for displayName
+        const user = await prisma.user.findUnique({ where: { id: userId } });
+        const displayName = user?.displayName || socket.data.username;
+
         // Track Online User
-        if (!onlineUsers.has(userId)) {
-            onlineUsers.set(userId, {
-                userId,
-                username: socket.data.username,
-                displayName: socket.data.username,
-                status: "Sảnh chờ"
-            });
-            broadcastOnlineUsers();
-        }
+        // Always update/overwrite to ensure fresh displayName
+        onlineUsers.set(userId, {
+            userId,
+            username: socket.data.username,
+            displayName: displayName,
+            status: "Sảnh chờ"
+        });
+        broadcastOnlineUsers();
 
         socket.on("user_status_update", (status: string) => {
             updateUserStatus(userId, status);

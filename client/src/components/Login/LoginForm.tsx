@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../ui/card";
@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 
 export function LoginForm() {
     const nav = useNavigate();
+    const [searchParams] = useSearchParams();
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
@@ -22,7 +23,9 @@ export function LoginForm() {
             const r = await login({ username: username.trim(), password });
             writeAuth({ user: r.user, accessToken: r.accessToken, refreshToken: r.refreshToken });
             toast.success(`Chào mừng ${r.user.displayName || r.user.username}!`);
-            nav("/");
+
+            const params = searchParams.toString();
+            nav(params ? `/?${params}` : "/");
         } catch (e: any) {
             console.error(e);
             toast.error(e?.error ?? "Đăng nhập thất bại");
@@ -58,7 +61,7 @@ export function LoginForm() {
                 {/* Switcher (Keeping legacy look but simplified) */}
                 <div className="grid grid-cols-2 gap-1 p-1 bg-neutral-100/80 rounded-full border border-neutral-100">
                     <Button variant="white" size="sm" className="bg-white shadow-sm rounded-full text-neutral-900 font-bold pointer-events-none">Đăng nhập</Button>
-                    <Button variant="ghost" size="sm" className="rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-white/50" onClick={() => nav("/register")}>Tạo tài khoản</Button>
+                    <Button variant="ghost" size="sm" className="rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-white/50" onClick={() => nav(searchParams.toString() ? `/register?${searchParams.toString()}` : "/register")}>Tạo tài khoản</Button>
                 </div>
 
                 <div className="flex flex-col gap-4">

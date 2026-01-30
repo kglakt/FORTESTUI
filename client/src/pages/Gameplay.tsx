@@ -353,13 +353,24 @@ export default function Gameplay() {
                                                         const displayName = p.user?.displayName || p.displayName || username;
 
                                                         const avatar = p.user?.avatar;
-                                                        const isImg = avatar && (avatar.startsWith("http") || avatar.startsWith("/") || avatar.startsWith("data:"));
+                                                        const isUrl = avatar && (avatar.startsWith("http") || avatar.startsWith("/") || avatar.startsWith("data:"));
+                                                        const initial = (displayName || username)[0]?.toUpperCase() || "?";
 
                                                         return (
                                                             <div key={p.id || p.user?.id} className={`flex items-center justify-between p-3 rounded-2xl border ${pReady ? 'bg-green-50 border-green-200' : 'bg-white border-neutral-100'}`}>
                                                                 <div className="flex items-center gap-3">
-                                                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm overflow-hidden ${pReady ? 'bg-green-200 text-green-800' : 'bg-neutral-100 text-neutral-500'}`}>
-                                                                        {isImg ? <img src={avatar} alt="" className="w-full h-full object-cover" /> : (avatar || username.charAt(0).toUpperCase())}
+                                                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold overflow-hidden relative shrink-0 ${pReady ? 'bg-green-200 text-green-800' : 'bg-neutral-100 text-neutral-500'}`}>
+                                                                        <span className="absolute inset-0 flex items-center justify-center z-0">
+                                                                            {!isUrl ? (avatar || initial) : initial}
+                                                                        </span>
+                                                                        {isUrl && (
+                                                                            <img
+                                                                                src={avatar}
+                                                                                alt={displayName}
+                                                                                className="w-full h-full object-cover relative z-10"
+                                                                                onError={(e) => e.currentTarget.style.display = 'none'}
+                                                                            />
+                                                                        )}
                                                                     </div>
                                                                     <div className="flex flex-col">
                                                                         <span className="font-bold text-neutral-900">{displayName}</span>
@@ -375,44 +386,47 @@ export default function Gameplay() {
                                         </div>
                                     ) : (
                                         <>
-                                            {/* Background Number - Slightly shifted up */}
-                                            <div className="-mt-8">
-                                                <DrawPanel currentNumber={lastDrawn} isDrawing={game?.isDrawing} />
-                                            </div>
+                                            <div className="flex flex-col h-full justify-between gap-4">
+                                                {/* Background Number - Slightly shifted up */}
+                                                <div className="flex-none -mt-4">
+                                                    <DrawPanel currentNumber={lastDrawn} isDrawing={game?.isDrawing} />
+                                                </div>
 
-                                            {/* My Ticket */}
-                                            <div className="relative z-10 mt-6 md:mt-8 w-full max-w-lg">
-                                                {myTicket ? (
-                                                    <div className="transform transition hover:scale-[1.01] duration-300">
-                                                        <div className="bg-white p-2 rounded-[2.5rem] shadow-2xl shadow-neutral-200/50 border border-neutral-100">
-                                                            <TicketPreview data={myTicket.data} drawn={drawnSet} />
-                                                        </div>
-
-                                                        <div className="mt-4 flex justify-center">
-                                                            <Button
-                                                                size="xl"
-                                                                className="rounded-full h-16 md:h-20 px-12 md:px-16 text-2xl md:text-3xl font-black tracking-widest bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white shadow-xl shadow-red-200 hover:shadow-2xl hover:-translate-y-1 transition-all active:scale-95"
-                                                                onClick={handleBingo}
-                                                            >
-                                                                KINH!
-                                                            </Button>
-                                                        </div>
-                                                    </div>
-                                                ) : (
-                                                    <div className="text-center p-12 bg-neutral-50/50 rounded-3xl border border-dashed border-neutral-200">
-                                                        {isAdmin ? (
-                                                            <div className="space-y-4">
-                                                                <p className="text-neutral-400">Admin Mode Dashboard</p>
-                                                                <Button onClick={() => setAdminViewMode("dashboard")}>Xem Leaderboard</Button>
+                                                {/* My Ticket */}
+                                                <div className="flex-1 w-full flex items-center justify-center min-h-0">
+                                                    {myTicket ? (
+                                                        <div className="w-full max-w-lg flex flex-col items-center">
+                                                            <div className="transform transition hover:scale-[1.01] duration-300 w-full">
+                                                                <div className="bg-white p-2 rounded-[2rem] shadow-xl shadow-neutral-200/50 border border-neutral-100">
+                                                                    <TicketPreview data={myTicket.data} drawn={drawnSet} />
+                                                                </div>
                                                             </div>
-                                                        ) : (
-                                                            <div className="space-y-4">
-                                                                <p className="text-neutral-400 mb-4">Bạn chưa chọn vé nào!</p>
-                                                                <Button onClick={() => nav("/tickets")}>Chọn vé ngay</Button>
+                                                            <div className="mt-4 shrink-0">
+                                                                <Button
+                                                                    size="xl"
+                                                                    className="rounded-full h-14 md:h-16 px-12 text-2xl font-black tracking-widest bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white shadow-xl shadow-red-200 hover:shadow-2xl hover:-translate-y-1 transition-all active:scale-95"
+                                                                    onClick={handleBingo}
+                                                                >
+                                                                    KINH!
+                                                                </Button>
                                                             </div>
-                                                        )}
-                                                    </div>
-                                                )}
+                                                        </div>
+                                                    ) : (
+                                                        <div className="text-center p-8 bg-neutral-50/50 rounded-3xl border border-dashed border-neutral-200">
+                                                            {isAdmin ? (
+                                                                <div className="space-y-4">
+                                                                    <p className="text-neutral-400">Admin Mode Dashboard</p>
+                                                                    <Button onClick={() => setAdminViewMode("dashboard")}>Xem Leaderboard</Button>
+                                                                </div>
+                                                            ) : (
+                                                                <div className="space-y-4">
+                                                                    <p className="text-neutral-400 mb-4">Bạn chưa chọn vé nào!</p>
+                                                                    <Button onClick={() => nav("/tickets")}>Chọn vé ngay</Button>
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                </div>
                                             </div>
                                         </>
                                     )}
@@ -454,12 +468,26 @@ export default function Gameplay() {
                                 else if (status === "WINNER") { statusText = "THẮNG"; statusColor = "text-yellow-600 bg-yellow-50 border-yellow-100 font-black"; }
 
                                 const avatar = p.user?.avatar;
-                                const isImg = avatar && (avatar.startsWith("http") || avatar.startsWith("/") || avatar.startsWith("data:"));
+                                const isUrl = avatar && (avatar.startsWith("http") || avatar.startsWith("/") || avatar.startsWith("data:"));
+                                const initial = (displayName || username)[0]?.toUpperCase() || "?";
 
                                 return (
                                     <div key={p.user?.id || p.id} className="flex items-center gap-2 p-2 bg-white rounded-xl border border-neutral-100 shadow-sm">
-                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold overflow-hidden ${status === 'TICKET_LOCKED_WAITING' || status === 'IN_GAME' ? 'bg-blue-100 text-blue-700' : 'bg-neutral-100 text-neutral-500'}`}>
-                                            {isImg ? <img src={avatar} alt="" className="w-full h-full object-cover" /> : (avatar || username.charAt(0).toUpperCase())}
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold overflow-hidden relative shrink-0 ${status === 'TICKET_LOCKED_WAITING' || status === 'IN_GAME' ? 'bg-blue-100 text-blue-700' : 'bg-neutral-100 text-neutral-500'}`}>
+                                            {/* Base Layer: Initials or Emoji */}
+                                            <span className="absolute inset-0 flex items-center justify-center z-0">
+                                                {!isUrl ? (avatar || initial) : initial}
+                                            </span>
+
+                                            {/* Image Layer: Only if looks like URL */}
+                                            {isUrl && (
+                                                <img
+                                                    src={avatar}
+                                                    alt={displayName}
+                                                    className="w-full h-full object-cover relative z-10"
+                                                    onError={(e) => e.currentTarget.style.display = 'none'}
+                                                />
+                                            )}
                                         </div>
                                         <div className="flex flex-col flex-1 min-w-0">
                                             <div className="flex items-center justify-between">

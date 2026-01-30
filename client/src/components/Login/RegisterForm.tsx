@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../ui/card";
@@ -12,6 +12,7 @@ const AVATARS = ["😀", "😎", "🥳", "😍", "🤝", "🔥", "⭐", "💖"];
 
 export function RegisterForm() {
     const nav = useNavigate();
+    const [searchParams] = useSearchParams();
     const [username, setUsername] = useState("");
     const [displayName, setDisplayName] = useState("");
     const [password, setPassword] = useState("");
@@ -80,7 +81,9 @@ export function RegisterForm() {
             });
             writeAuth({ user: r.user, accessToken: r.accessToken, refreshToken: r.refreshToken });
             toast.success(`Chào mừng thành viên mới: ${r.user.displayName || r.user.username}!`);
-            nav("/");
+
+            const params = searchParams.toString();
+            nav(params ? `/?${params}` : "/");
         } catch (e: any) {
             toast.error(e?.error ?? "Đăng ký thất bại");
             console.error(e);
@@ -127,7 +130,7 @@ export function RegisterForm() {
                 <CardContent className="grid gap-5">
                     {/* Switcher */}
                     <div className="grid grid-cols-2 gap-1 p-1 bg-neutral-100/80 rounded-full border border-neutral-100">
-                        <Button variant="ghost" size="sm" className="rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-white/50" onClick={() => nav("/login")}>Đăng nhập</Button>
+                        <Button variant="ghost" size="sm" className="rounded-full text-neutral-500 hover:text-neutral-900 hover:bg-white/50" onClick={() => nav(searchParams.toString() ? `/login?${searchParams.toString()}` : "/login")}>Đăng nhập</Button>
                         <Button variant="white" size="sm" className="bg-white shadow-sm rounded-full text-neutral-900 font-bold pointer-events-none">Đăng ký</Button>
                     </div>
 

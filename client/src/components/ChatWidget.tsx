@@ -105,8 +105,28 @@ export function ChatWidget({ socket, messages, className }: { socket: Socket | a
 
                                 return (
                                     <div key={m.id} className="flex items-start gap-2 animate-in slide-in-from-bottom-2 duration-300">
-                                        <div className="h-6 w-6 rounded-full bg-gradient-to-br from-neutral-100 to-neutral-200 border flex items-center justify-center text-[10px] shrink-0 mt-1 shadow-sm">
-                                            {m.user?.avatar ?? m.user?.username?.charAt(0).toUpperCase() ?? "?"}
+                                        <div className="h-6 w-6 rounded-full bg-gradient-to-br from-neutral-100 to-neutral-200 border flex items-center justify-center text-[10px] shrink-0 mt-1 shadow-sm overflow-hidden relative">
+                                            {(() => {
+                                                const avatar = m.user?.avatar;
+                                                const isUrl = avatar && (avatar.startsWith("http") || avatar.startsWith("/") || avatar.startsWith("data:"));
+                                                const initial = (m.user?.displayName || m.user?.username || "?")[0]?.toUpperCase();
+
+                                                return (
+                                                    <>
+                                                        <span className="absolute inset-0 flex items-center justify-center z-0 font-bold text-neutral-500">
+                                                            {!isUrl ? (avatar || initial) : initial}
+                                                        </span>
+                                                        {isUrl && (
+                                                            <img
+                                                                src={avatar}
+                                                                alt=""
+                                                                className="w-full h-full object-cover relative z-10"
+                                                                onError={(e) => e.currentTarget.style.display = 'none'}
+                                                            />
+                                                        )}
+                                                    </>
+                                                );
+                                            })()}
                                         </div>
                                         <div className="flex flex-col max-w-[85%]">
                                             <div className="text-[10px] font-bold text-neutral-600 ml-1 mb-0.5 flex gap-2 items-center">
@@ -123,7 +143,7 @@ export function ChatWidget({ socket, messages, className }: { socket: Socket | a
                                                 )}
                                                 {m.type === "emoji" && <span className="text-4xl block leading-none hover:scale-110 transition">{m.content}</span>}
                                                 {m.type === "sticker" && (
-                                                    <div className="w-24 h-24 transition-transform hover:scale-105 active:scale-95 duration-200 cursor-pointer">
+                                                    <div className="w-20 h-20 transition-transform hover:scale-105 active:scale-95 duration-200 cursor-pointer overflow-hidden rounded-lg">
                                                         <img
                                                             src={getStickerUrl(m.content)}
                                                             alt={m.content}
@@ -160,8 +180,8 @@ export function ChatWidget({ socket, messages, className }: { socket: Socket | a
                                     key={pack.id}
                                     onClick={() => setSelectedPackId(pack.id)}
                                     className={`text-[10px] px-3 py-1.5 rounded-full whitespace-nowrap font-bold transition-all border ${selectedPackId === pack.id
-                                            ? "bg-neutral-800 text-white border-neutral-800 shadow-md transform scale-105"
-                                            : "bg-white text-neutral-500 border-neutral-200 hover:border-neutral-300"
+                                        ? "bg-neutral-800 text-white border-neutral-800 shadow-md transform scale-105"
+                                        : "bg-white text-neutral-500 border-neutral-200 hover:border-neutral-300"
                                         }`}
                                 >
                                     {pack.name}

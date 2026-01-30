@@ -1,6 +1,6 @@
 // Modern Lobby Implementation
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { readAuth, setRoomCode } from "../lib/auth";
 import { getSocket } from "../lib/socket";
@@ -16,6 +16,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "../components/ui/card"
 
 export default function Lobby() {
     const nav = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
     const auth = readAuth();
 
     // Legacy Admin Create Room State (Kept for compatibility with Center Column logic)
@@ -32,7 +33,7 @@ export default function Lobby() {
 
     useEffect(() => {
         if (!auth) {
-            nav("/login");
+            nav({ pathname: "/login", search: window.location.search });
             return;
         }
 
@@ -80,15 +81,30 @@ export default function Lobby() {
         };
     }, []);
 
+    // Auto-join from URL
+    const roomParam = searchParams.get("room");
+    useEffect(() => {
+        if (socket && roomParam) {
+            toast.loading(`Đang tham gia phòng ${roomParam}...`, { id: "auto-join" });
+            socket.emit("join_room", { roomCode: roomParam });
+
+            // Clear URL param
+            setSearchParams(params => {
+                params.delete("room");
+                return params;
+            }, { replace: true });
+        }
+    }, [socket, roomParam, setSearchParams]);
+
     const handleJoinRoom = (code: string) => {
         if (!socket) {
-             toast.error("Mất kết nối máy chủ. Vui lòng tải lại trang hoặc đăng nhập lại.");
-             setTimeout(() => {
-                 const a = readAuth();
-                 if (!a) nav("/login");
-                 else window.location.reload();
-             }, 2000);
-             return;
+            toast.error("Mất kết nối máy chủ. Vui lòng tải lại trang hoặc đăng nhập lại.");
+            setTimeout(() => {
+                const a = readAuth();
+                if (!a) nav("/login");
+                else window.location.reload();
+            }, 2000);
+            return;
         }
         socket.emit("join_room", { roomCode: code });
     };

@@ -36,7 +36,7 @@ export function RoomPlayersPanel({ roomCode, players, maxPlayers = 20 }: RoomPla
     };
 
     const copyInvite = () => {
-        const url = `${window.location.origin}/join?room=${roomCode}`;
+        const url = `${window.location.origin}/?room=${roomCode}`;
         navigator.clipboard.writeText(url);
         toast.success("Đã sao chép link mời!");
     };
@@ -122,8 +122,8 @@ export function RoomPlayersPanel({ roomCode, players, maxPlayers = 20 }: RoomPla
                             key={tab.id}
                             onClick={() => setFilter(tab.id as any)}
                             className={`px-2.5 py-1 text-xs font-medium rounded-md whitespace-nowrap transition-colors border ${filter === tab.id
-                                    ? 'bg-primary-50 border-primary-100 text-primary-700'
-                                    : 'bg-transparent border-transparent text-neutral-500 hover:bg-neutral-100'
+                                ? 'bg-primary-50 border-primary-100 text-primary-700'
+                                : 'bg-transparent border-transparent text-neutral-500 hover:bg-neutral-100'
                                 }`}
                         >
                             {tab.label}
@@ -144,13 +144,27 @@ export function RoomPlayersPanel({ roomCode, players, maxPlayers = 20 }: RoomPla
                         {filteredPlayers.map((p) => {
                             const { label, color, icon: Icon } = getStatusInfo(p.activityStatus, !!p.lockedTicketId);
                             const isHost = p.role === "ADMIN";
+                            const avatar = p.user.avatar;
+                            const isUrl = avatar && (avatar.startsWith("http") || avatar.startsWith("/") || avatar.startsWith("data:"));
+                            const initial = (p.user.displayName || p.user.username || "?")[0]?.toUpperCase();
 
                             return (
                                 <div key={p.user.id} className="flex items-center p-3 gap-3 hover:bg-white/60 transition-colors group">
                                     <div className="relative shrink-0">
-                                        <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shadow-sm ${p.user.avatar ? 'bg-cover' : 'bg-gradient-to-br from-neutral-100 to-neutral-300 text-neutral-600'
-                                            }`} style={p.user.avatar ? { backgroundImage: `url(${p.user.avatar})` } : {}}>
-                                            {!p.user.avatar && (p.user.displayName || p.user.username || "?")[0]?.toUpperCase()}
+                                        <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold shadow-sm bg-gradient-to-br from-neutral-100 to-neutral-300 text-neutral-600 overflow-hidden relative border border-neutral-100">
+                                            {/* Base Layer */}
+                                            <span className="absolute inset-0 flex items-center justify-center z-0">
+                                                {!isUrl ? (avatar || initial) : initial}
+                                            </span>
+                                            {/* Image Layer */}
+                                            {isUrl && (
+                                                <img
+                                                    src={avatar}
+                                                    alt={p.user.displayName || p.user.username}
+                                                    className="w-full h-full object-cover relative z-10 bg-white"
+                                                    onError={(e) => e.currentTarget.style.display = 'none'}
+                                                />
+                                            )}
                                         </div>
                                         {/* Status Dot */}
                                         <div className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${p.activityStatus === "DISCONNECTED" ? 'bg-neutral-400' : 'bg-emerald-500'
@@ -185,8 +199,8 @@ export function RoomPlayersPanel({ roomCode, players, maxPlayers = 20 }: RoomPla
 
             {/* Footer Invite */}
             <div className="p-3 border-t border-neutral-100 bg-white/50">
-                <Button variant="outline" size="sm" className="w-full text-xs gap-2" onClick={copyInvite}>
-                    <UserPlus className="w-3.5 h-3.5" /> Mời bạn bè
+                <Button variant="default" className="w-full gap-2 shadow-md hover:shadow-lg transition-all" onClick={copyInvite}>
+                    <UserPlus className="w-4 h-4" /> Mời bạn bè
                 </Button>
             </div>
         </Card>
