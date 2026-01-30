@@ -107,8 +107,8 @@ export function RoomList({ onJoin }: { onJoin: (code: string) => void }) {
                             </thead>
                             <tbody className="divide-y divide-black/5">
                                 {filteredRooms.map((room, idx) => (
-                                    <tr 
-                                        key={room.id} 
+                                    <tr
+                                        key={room.id}
                                         className="hover:bg-white/40 transition-colors animate-up"
                                         style={{ animationDelay: `${idx * 50}ms` }}
                                     >

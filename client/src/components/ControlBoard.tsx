@@ -13,6 +13,7 @@ interface ControlBoardProps {
     onDraw: () => void;
     onReset: () => void;
     onCancel: () => void;
+    currentNumber: number | null;
 }
 
 export function ControlBoard({
@@ -26,6 +27,7 @@ export function ControlBoard({
     onDraw,
     onReset,
     onCancel,
+    currentNumber,
 }: ControlBoardProps) {
     const [confirmAction, setConfirmAction] = useState<"RESET" | "CANCEL" | null>(null);
     const [isActionLoading, setIsActionLoading] = useState(false);
@@ -88,6 +90,16 @@ export function ControlBoard({
                         {onlineCount} Online
                     </span>
                 </div>
+            </div>
+
+            {/* BIG NUMBER DISPLAY */}
+            <div className="p-6 flex flex-col items-center justify-center border-b border-neutral-100 bg-white relative overflow-hidden">
+                <span className="text-xs font-bold text-neutral-400 uppercase tracking-widest mb-1 relative z-10">Số vừa quay</span>
+                <div className="relative z-10 text-8xl font-black text-red-600 leading-none tracking-tighter drop-shadow-sm">
+                    {currentNumber ?? "--"}
+                </div>
+                {/* Decorative BG for number */}
+                <div className="absolute inset-0 bg-red-50/30 rounded-full blur-3xl opacity-50 scale-150 transform translate-y-4"></div>
             </div>
 
             {/* Admin Actions */}

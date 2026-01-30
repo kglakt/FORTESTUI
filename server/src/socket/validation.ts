@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const createRoomSchema = z.object({
-    adminKey: z.string().min(1),
+    adminKey: z.string().optional(),
     roomName: z.string().min(1).max(64),
     ticketCount: z.number().int().min(1).max(200),
     playerLimit: z.number().int().min(2).max(100),

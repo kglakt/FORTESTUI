@@ -9,7 +9,7 @@ import { Button } from "../components/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { NumberChip } from "../components/NumberChip";
 import { TicketPreview } from "../components/TicketGrid";
-import { DrawPanel } from "../components/DrawPanel";
+// import { DrawPanel } from "../components/DrawPanel";
 // import { HistoryChips } from "../components/HistoryChips"; // Removed
 import { ConfettiBurst } from "../components/ConfettiBurst";
 import { ChatWidget } from "../components/ChatWidget";
@@ -263,6 +263,7 @@ export default function Gameplay() {
                         onDraw={handleDraw}
                         onReset={() => socket?.emit("reset_game", { requestId: crypto.randomUUID() })}
                         onCancel={() => socket?.emit("cancel_room", { requestId: crypto.randomUUID() })}
+                        currentNumber={lastDrawn}
                     />
                 </div>
 
@@ -387,10 +388,6 @@ export default function Gameplay() {
                                     ) : (
                                         <>
                                             <div className="flex flex-col h-full justify-between gap-1 sm:gap-2">
-                                                {/* Background Number - Slightly shifted up */}
-                                                <div className="flex-none -mt-4 sm:-mt-6 transition-all">
-                                                    <DrawPanel currentNumber={lastDrawn} isDrawing={game?.isDrawing} />
-                                                </div>
 
                                                 {/* My Ticket */}
                                                 <div className="flex-1 w-full flex items-center justify-center min-h-0">

@@ -76,8 +76,8 @@ export function ActivityFeed() {
                     ) : (
                         <div className="space-y-3 pt-2">
                             {activities.map((item, idx) => (
-                                <div 
-                                    key={item.id} 
+                                <div
+                                    key={item.id}
                                     className="flex gap-3 text-sm items-start animate-up group p-2 rounded-lg hover:bg-white/40 transition-colors"
                                     style={{ animationDelay: `${idx * 50}ms` }}
                                 >

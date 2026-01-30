@@ -34,14 +34,15 @@ export function CenterColumn({ socket, onJoin }: { socket: any, onJoin: (code: s
     };
 
     const handleCreateContinue = () => {
-        if (!adminKey.trim()) return;
-        // ... (previous logic)
+        // Dispatch event to parent to open Create Room Modal
+        const event = new CustomEvent("lobby-admin-login", { detail: "no-key-needed" });
+        window.dispatchEvent(event);
     };
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full items-start">
             {/* Card A: Join Room */}
-            <Card className="flex flex-col bg-white/90 border-white shadow-xl shadow-blue-900/5 hover:shadow-2xl transition-all duration-300 group">
+            <Card className="flex flex-col bg-white/90 border-white shadow-xl shadow-blue-900/5 hover:shadow-2xl transition-all duration-300 group cursor-pointer hover:-translate-y-1">
                 <CardHeader>
                     <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition-transform">
                         🎫
@@ -73,42 +74,25 @@ export function CenterColumn({ socket, onJoin }: { socket: any, onJoin: (code: s
             </Card>
 
             {/* Card B: Create Room */}
-            <Card className="flex flex-col bg-white/90 border-white shadow-xl shadow-red-900/5 hover:shadow-2xl transition-all duration-300 group">
+            <Card className="flex flex-col bg-white/90 border-white shadow-xl shadow-red-900/5 hover:shadow-2xl transition-all duration-300 group cursor-pointer hover:-translate-y-1">
                 <CardHeader>
                     <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition-transform">
                         👑
                     </div>
                     <CardTitle className="text-xl font-bold text-neutral-800">Tạo phòng mới</CardTitle>
-                    <CardDescription>Dành cho Admin tổ chức trò chơi</CardDescription>
+                    <CardDescription>Tổ chức trò chơi cho bạn bè</CardDescription>
                 </CardHeader>
-                <CardContent className="flex-1">
-                    <Input
-                        type="password"
-                        placeholder="Nhập Admin Key để mở"
-                        className="text-center text-lg h-12 border-neutral-200 bg-neutral-50 focus:bg-white"
-                        value={adminKey}
-                        onChange={e => setAdminKey(e.target.value)}
-                        // Parent will handle this
-                        onKeyDown={(e) => {
-                            if (e.key === "Enter" && adminKey) {
-                                // Emit or call parent
-                                const event = new CustomEvent("lobby-admin-login", { detail: adminKey });
-                                window.dispatchEvent(event);
-                            }
-                        }}
-                    />
+                <CardContent className="flex-1 flex items-center justify-center px-4">
+                    <p className="text-center text-gray-500 text-sm">
+                        Tự tạo phòng chơi, tùy chỉnh luật lệ và làm Host cho mọi người!
+                    </p>
                 </CardContent>
                 <CardFooter>
                     <Button
-                        variant="outline"
-                        className="w-full h-11 border-neutral-200 hover:bg-neutral-50 hover:text-neutral-900"
-                        disabled={!adminKey}
-                        onClick={() => {
-                            const event = new CustomEvent("lobby-admin-login", { detail: adminKey });
-                            window.dispatchEvent(event);
-                        }}
+                        className="w-full h-11 bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-600/20"
+                        onClick={handleCreateContinue}
                     >
-                        Tiếp tục →
+                        Tạo phòng ngay
                     </Button>
                 </CardFooter>
             </Card>
