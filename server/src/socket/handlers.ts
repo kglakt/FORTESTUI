@@ -357,8 +357,8 @@ export function registerSocketHandlers(io: Server) {
 
             const { adminKey, roomName, ticketCount, playerLimit, winRule, autoDrawSeconds, allowMultiWinner } = parsed.data;
             // Strict check
-            if (adminKey !== "HUNGDMS" && adminKey !== env.ADMIN_KEY) {
-                console.error("Invalid admin key. Got:", adminKey);
+            if (adminKey !== env.ADMIN_KEY) {
+                console.error("Invalid admin key.");
                 return emitError("create_room", "invalid_admin_key", "Invalid admin key");
             }
 

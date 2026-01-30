@@ -21,7 +21,8 @@ export const env = {
     // Provide defaults so it doesn't crash on start
     DATABASE_URL: req("DATABASE_URL", "file:./dev.db"),
 
-    ADMIN_KEY: process.env.ADMIN_KEY ?? "HUNGDMS",
+    // SECURE: Force user to set ADMIN_KEY
+    ADMIN_KEY: req("ADMIN_KEY"),
 
     JWT_ACCESS_SECRET: req("JWT_ACCESS_SECRET", "kido-loto-secret-access"),
     JWT_REFRESH_SECRET: req("JWT_REFRESH_SECRET", "kido-loto-secret-refresh"),
