@@ -5,6 +5,7 @@ import { z } from "zod";
 import { prisma } from "../prisma.js";
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from "./jwt.js";
 import { requireAuth, type AuthedRequest } from "./middleware.js";
+import { env } from "../env.js";
 
 const router = Router();
 
@@ -35,14 +36,14 @@ router.post("/register", async (req, res) => {
             data: { username, passwordHash, displayName, avatar }
         });
 
-        const payload = { sub: user.id, username: user.username };
+        const payload = { sub: user.id, username: user.username, role: user.role };
         const accessToken = signAccessToken(payload);
         const refreshToken = signRefreshToken(payload);
         const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
         await prisma.user.update({ where: { id: user.id }, data: { refreshTokenHash } });
 
         return res.json({
-            user: { id: user.id, username: user.username, displayName: user.displayName, avatar: user.avatar },
+            user: { id: user.id, username: user.username, displayName: user.displayName, avatar: user.avatar, role: user.role },
             accessToken,
             refreshToken
         });
@@ -72,17 +73,19 @@ router.post("/login", async (req, res) => {
     const user = await prisma.user.findUnique({ where: { username } });
     if (!user) return res.status(401).json({ error: "Sai tài khoản hoặc mật khẩu vui lòng kiểm tra lại hoặc liên hệ admin để được reset mật khẩu" });
 
+    if (user.isBanned) return res.status(403).json({ error: "Tài khoản của bạn đã bị khóa." });
+
     const ok = await bcrypt.compare(password, user.passwordHash);
     if (!ok) return res.status(401).json({ error: "Sai tài khoản hoặc mật khẩu vui lòng kiểm tra lại hoặc liên hệ admin để được reset mật khẩu" });
 
-    const payload = { sub: user.id, username: user.username };
+    const payload = { sub: user.id, username: user.username, role: user.role };
     const accessToken = signAccessToken(payload);
     const refreshToken = signRefreshToken(payload);
     const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
     await prisma.user.update({ where: { id: user.id }, data: { refreshTokenHash } });
 
     return res.json({
-        user: { id: user.id, username: user.username, displayName: user.displayName, avatar: user.avatar },
+        user: { id: user.id, username: user.username, displayName: user.displayName, avatar: user.avatar, role: user.role },
         accessToken,
         refreshToken
     });
@@ -101,7 +104,7 @@ router.post("/refresh", async (req, res) => {
         const ok = await bcrypt.compare(parsed.data.refreshToken, user.refreshTokenHash);
         if (!ok) return res.status(401).json({ error: "unauthorized" });
 
-        const payload = { sub: user.id, username: user.username };
+        const payload = { sub: user.id, username: user.username, role: user.role };
         const accessToken = signAccessToken(payload);
 
         // rotate refresh token
@@ -118,7 +121,18 @@ router.post("/refresh", async (req, res) => {
 router.get("/me", requireAuth, async (req: AuthedRequest, res) => {
     const user = await prisma.user.findUnique({ where: { id: req.user!.id } });
     if (!user) return res.status(401).json({ error: "unauthorized" });
-    return res.json({ user: { id: user.id, username: user.username, displayName: user.displayName, avatar: user.avatar } });
+    return res.json({ user: { id: user.id, username: user.username, displayName: user.displayName, avatar: user.avatar, role: user.role } });
+});
+
+router.post("/setup-admin", requireAuth, async (req: AuthedRequest, res) => {
+    const { adminKey } = req.body;
+    if (adminKey !== env.ADMIN_KEY) return res.status(403).json({ error: "invalid_key" });
+
+    await prisma.user.update({
+        where: { id: req.user!.id },
+        data: { role: "ADMIN" }
+    });
+    return res.json({ success: true });
 });
 
 export default router;

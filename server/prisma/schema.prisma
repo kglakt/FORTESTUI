@@ -3,7 +3,7 @@
 
 generator client {
   provider = "prisma-client-js"
-  output   = "../node_modules/.prisma/client"
+  output   = "../../node_modules/.prisma/client"
 }
 
 datasource db {
@@ -18,6 +18,8 @@ model User {
   refreshTokenHash String?
   displayName  String?
   avatar       String?
+  role         String   @default("USER") // USER, ADMIN
+  isBanned     Boolean  @default(false)
   createdAt    DateTime @default(now())
 
   roomsAdmin   Room[]   @relation("RoomAdmin")

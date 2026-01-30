@@ -79,5 +79,43 @@ export async function ensureFreshAccessToken(): Promise<string> {
         const next = { ...a, accessToken: rotated.accessToken, refreshToken: rotated.refreshToken };
         writeAuth(next);
         return next.accessToken;
-    }
-}
+
+        export async function setupAdmin(token: string, adminKey: string) {
+            const res = await fetch(`${BASE}/auth/setup-admin`, {
+                method: "POST",
+                headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+                body: JSON.stringify({ adminKey })
+            });
+            return json<{ success: true }>(res);
+        }
+
+        export async function getAdminUsers(token: string, page = 1, search = "") {
+            const res = await fetch(`${BASE}/admin/users?page=${page}&search=${search}`, {
+                headers: { authorization: `Bearer ${token}` }
+            });
+            return json<{ data: any[], meta: any }>(res);
+        }
+
+        export async function banUser(token: string, userId: string, banned: boolean) {
+            const res = await fetch(`${BASE}/admin/users/${userId}/ban`, {
+                method: "POST",
+                headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+                body: JSON.stringify({ banned })
+            });
+            return json<{ success: true }>(res);
+        }
+
+        export async function getAdminRooms(token: string) {
+            const res = await fetch(`${BASE}/admin/rooms`, {
+                headers: { authorization: `Bearer ${token}` }
+            });
+            return json<{ data: any[] }>(res);
+        }
+
+        export async function closeRoom(token: string, roomCode: string) {
+            const res = await fetch(`${BASE}/admin/rooms/${roomCode}/close`, {
+                method: "POST",
+                headers: { authorization: `Bearer ${token}` }
+            });
+            return json<{ success: true }>(res);
+        }

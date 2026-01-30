@@ -3,6 +3,7 @@ export type AuthUser = {
     username: string;
     displayName: string | null;
     avatar: string | null;
+    role?: string; // USER or ADMIN
 };
 
 const LS_KEY = "loto_kido_auth";

@@ -11,6 +11,7 @@ const __dirname = path.dirname(__filename);
 import authRoutes from "./auth/routes.js";
 import leaderboardRoutes from "./http/leaderboard.js";
 import uploadRoutes from "./upload.js";
+import adminRoutes from "./admin/routes.js";
 import { createIo } from "./socket/io.js";
 import { registerSocketHandlers } from "./socket/handlers.js";
 
@@ -35,6 +36,7 @@ app.use((req, res, next) => {
 app.use("/auth", authRoutes);
 app.use("/leaderboard", leaderboardRoutes);
 app.use("/upload", uploadRoutes);
+app.use("/admin", adminRoutes);
 
 process.on("uncaughtException", (err) => {
     console.error("Uncaught Exception:", err);

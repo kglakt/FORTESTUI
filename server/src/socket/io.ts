@@ -3,6 +3,13 @@ import { Server } from "socket.io";
 import { env } from "../env.js";
 import { verifyAccessToken } from "../auth/jwt.js";
 
+let ioInstance: Server | null = null;
+
+export function getIo() {
+    if (!ioInstance) throw new Error("Socket.io not initialized");
+    return ioInstance;
+}
+
 export function createIo(httpServer: http.Server) {
     const io = new Server(httpServer, {
         cors: {
@@ -10,6 +17,8 @@ export function createIo(httpServer: http.Server) {
             methods: ["GET", "POST"]
         }
     });
+
+    ioInstance = io;
 
     io.use((socket, next) => {
         try {
