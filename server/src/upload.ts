@@ -3,6 +3,10 @@ import { Router } from "express";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const router = Router();
 
@@ -25,7 +29,15 @@ router.post("/", (req, res) => {
         const buffer = Buffer.from(data, "base64");
 
         const filename = `${crypto.randomUUID()}.${ext}`;
-        const filePath = path.join(process.cwd(), "uploads", filename);
+        // Ensure we write to the same place we read from
+        const UPLOAD_ROOT = path.join(__dirname, "../uploads");
+        
+        // Ensure directory exists
+        if (!fs.existsSync(UPLOAD_ROOT)) {
+            fs.mkdirSync(UPLOAD_ROOT, { recursive: true });
+        }
+
+        const filePath = path.join(UPLOAD_ROOT, filename);
 
         fs.writeFileSync(filePath, buffer);
 

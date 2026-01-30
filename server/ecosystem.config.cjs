@@ -3,7 +3,7 @@ module.exports = {
         {
             name: "loto-server",
             script: "dist/index.js",
-            // cwd: "./server", // Optional: if you run pm2 from the server/ folder, this isn't strictly needed
+            cwd: "./", 
             env: {
                 NODE_ENV: "production",
                 PORT: "9001"

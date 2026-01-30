@@ -2,7 +2,12 @@ import http from "http";
 import express from "express";
 import cors from "cors";
 import path from "path";
+import { fileURLToPath } from "url";
 import { env } from "./env.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 import authRoutes from "./auth/routes.js";
 import leaderboardRoutes from "./http/leaderboard.js";
 import uploadRoutes from "./upload.js";
@@ -15,7 +20,9 @@ app.use(cors({ origin: true, credentials: true })); // Allow all origins for deb
 app.use(express.json({ limit: "10mb" }));
 
 // Serve uploads statically
-app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+// Use path relative to the script location to be safe against CWD issues
+const UPLOAD_ROOT = path.join(__dirname, "../uploads");
+app.use("/uploads", express.static(UPLOAD_ROOT));
 
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
