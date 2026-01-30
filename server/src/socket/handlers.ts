@@ -356,9 +356,9 @@ export function registerSocketHandlers(io: Server) {
             }
 
             const { adminKey, roomName, ticketCount, playerLimit, winRule, autoDrawSeconds, allowMultiWinner } = parsed.data;
-            // Strict check
-            if (adminKey !== env.ADMIN_KEY) {
-                console.error(`Invalid admin key. Expected size: ${env.ADMIN_KEY.length}, Received: ${adminKey}`);
+            // Strict check - Trim input just in case
+            if (adminKey?.trim() !== env.ADMIN_KEY) {
+                console.error(`Invalid admin key. Expected: "${env.ADMIN_KEY}", Received: "${adminKey}"`);
                 return emitError("create_room", "invalid_admin_key", "Invalid admin key");
             }
 
