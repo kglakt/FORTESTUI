@@ -17,6 +17,12 @@ import { registerSocketHandlers } from "./socket/handlers.js";
 
 const app = express();
 
+// DEBUG: Log Env
+console.log("--- ENV DEBUG ---");
+console.log("ADMIN_KEY configured:", env.ADMIN_KEY ? "YES (Length: " + env.ADMIN_KEY.length + ")" : "NO");
+console.log("DATABASE_URL:", env.DATABASE_URL);
+console.log("--- ENV DEBUG ---");
+
 app.use(cors({ origin: true, credentials: true })); // Allow all origins for debugging
 app.use(express.json({ limit: "10mb" }));
 

@@ -18,6 +18,27 @@ echo "📥 Đang pull code từ GitHub..."
 git reset --hard
 git pull origin main
 
+# 2b. Kiểm tra và tạo .env server nếu chưa có (QUAN TRỌNG)
+echo "🔍 Checking server environment config..."
+if [ ! -f "server/.env" ]; then
+    echo "⚠️ server/.env not found! Creating default .env..."
+    cat > server/.env << EOL
+NODE_ENV=production
+PORT=9001
+CLIENT_ORIGIN=https://chillwithdms.io.vn
+DATABASE_URL="file:./dev.db"
+ADMIN_KEY=HUNGDEPTRAISO1
+JWT_ACCESS_SECRET=kido-loto-secret-access
+JWT_REFRESH_SECRET=kido-loto-secret-refresh
+ACCESS_TOKEN_TTL_MINUTES=15
+REFRESH_TOKEN_TTL_DAYS=7
+CHAT_COOLDOWN_MS=1200
+EOL
+    echo "✅ Created default server/.env"
+else
+    echo "✅ server/.env exists."
+fi
+
 # 3. Cài đặt dependencies
 echo "📦 Đang cài đặt/cập nhật thư viện (npm install)..."
 npm install

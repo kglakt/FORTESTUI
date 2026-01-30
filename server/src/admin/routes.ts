@@ -25,6 +25,9 @@ router.get("/users", async (req, res) => {
             where.username = { contains: search };
         }
 
+        const count = await prisma.user.count({ where });
+        console.log(`[Admin API] GET /users - Search: "${search}" - Found: ${count}`);
+
         const [total, users] = await Promise.all([
             prisma.user.count({ where }),
             prisma.user.findMany({
