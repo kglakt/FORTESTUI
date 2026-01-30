@@ -44,8 +44,19 @@ fi
 
 if [ -f "/etc/nginx/sites-enabled/default" ]; then
     echo "⚠️ Disable default nginx config..."
-    sudo rm /etc/nginx/sites-enabled/default
+    sudo rm /etc/nginx/sites-enabled/default || true
 fi
+
+# Xóa TẤT CẢ các file config khác trong sites-enabled mà KHÔNG phải là config của mình
+# để đảm bảo không bị conflict. (Cực đoan nhưng cần thiết để fix lỗi)
+echo "🧹 Dọn dẹp các config Nginx cũ..."
+for file in /etc/nginx/sites-enabled/*; do
+    filename=$(basename "$file")
+    if [ "$filename" != "$NGINX_CONF_NAME" ]; then
+        echo "🗑️ Xóa config lạ: $filename"
+        sudo rm "$file" || true
+    fi
+done
 
 # Copy config mới
 sudo cp nginx/$NGINX_CONF_NAME /etc/nginx/sites-available/$NGINX_CONF_NAME || echo "⚠️ Cảnh báo: Không thể copy config nginx (run with sudo?)"
