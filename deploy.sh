@@ -35,6 +35,19 @@ fi
 # 6. Cập nhật Nginx Config (Quan trọng để fix lỗi 405)
 echo "🌐 Cập nhật Nginx Configuration..."
 NGINX_CONF_NAME="loto-kido.conf"
+
+# Xử lý dọn dẹp các file config cũ/conflict có thể gây lỗi server block trùng lặp
+if [ -f "/etc/nginx/sites-enabled/loto-kido-le-ssl.conf" ]; then
+    echo "⚠️ Phát hiện file config SSL tự động của Certbot (loto-kido-le-ssl.conf). Xóa symlink để tránh xung đột..."
+    sudo rm /etc/nginx/sites-enabled/loto-kido-le-ssl.conf
+fi
+
+if [ -f "/etc/nginx/sites-enabled/default" ]; then
+    echo "⚠️ Disable default nginx config..."
+    sudo rm /etc/nginx/sites-enabled/default
+fi
+
+# Copy config mới
 sudo cp nginx/$NGINX_CONF_NAME /etc/nginx/sites-available/$NGINX_CONF_NAME || echo "⚠️ Cảnh báo: Không thể copy config nginx (run with sudo?)"
 
 # Tạo symlink nếu chưa có
@@ -43,13 +56,16 @@ if [ ! -f /etc/nginx/sites-enabled/$NGINX_CONF_NAME ]; then
     sudo ln -s /etc/nginx/sites-available/$NGINX_CONF_NAME /etc/nginx/sites-enabled/ || echo "⚠️ Không thể tạo symlink"
 fi
 
-# Reload Nginx
-echo "🔄 Reloading Nginx..."
+# Kiểm tra cú pháp trước khi restart
+echo "🔍 Kiểm tra cú pháp Nginx..."
 if sudo nginx -t; then
+    echo "🔄 Reloading Nginx..."
     sudo systemctl restart nginx
     echo "✅ Nginx restarted thành công!"
 else
-    echo "❌ Lỗi cú pháp Nginx, không restart server!"
+    echo "❌ Lỗi cú pháp Nginx! Vui lòng kiểm tra log ở trên. Server KHÔNG được restart."
+    echo "👉 Gợi ý: Kiểm tra đường dẫn SSL trong nginx/loto-kido.conf xem có đúng với file trên server không."
+    exit 1
 fi
 
 # 7. Restart PM2 (Backend)
