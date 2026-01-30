@@ -532,45 +532,40 @@ export default function Gameplay() {
 
             {/* Suspense Alert */}
             {suspenseList.length > 0 && (
-                <div className="fixed inset-0 z-[100] flex items-start justify-center pt-24 pointer-events-none">
-                    <div className="pointer-events-auto bg-white/95 backdrop-blur-md text-neutral-900 w-[90%] max-w-md rounded-[2rem] shadow-2xl border-4 border-yellow-400 p-6 animate-in slide-in-from-top-10 fade-in duration-300">
-                        <div className="flex justify-between items-center mb-6 border-b border-neutral-100 pb-4">
-                            <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center text-2xl animate-pulse">🔥</div>
+                <div className="fixed top-[88px] right-4 md:right-8 md:top-24 z-[90] flex flex-col items-end pointer-events-none w-full max-w-[320px]">
+                    <div className="pointer-events-auto bg-white/95 backdrop-blur-md text-neutral-900 w-full rounded-2xl shadow-2xl border-2 border-yellow-400 p-4 animate-in slide-in-from-right-4 fade-in duration-300">
+                        <div className="flex justify-between items-center mb-3 border-b border-neutral-100 pb-2">
+                            <div className="flex items-center gap-2">
+                                <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center text-lg animate-pulse">🔥</div>
                                 <div className="flex flex-col">
-                                    <h3 className="text-xl font-black uppercase text-yellow-600 leading-none">CÓ BIẾN!</h3>
-                                    <span className="text-neutral-400 font-bold text-xs uppercase tracking-wider">Có {suspenseList.length} người chờ kinh</span>
+                                    <h3 className="text-sm font-black uppercase text-yellow-600 leading-none">CÓ BIẾN!</h3>
+                                    <span className="text-neutral-400 font-bold text-[10px] uppercase tracking-wider">Có {suspenseList.length} người chờ kinh</span>
                                 </div>
                             </div>
-                            <button onClick={handleCloseSuspense} className="w-10 h-10 rounded-full bg-neutral-100 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-600 flex items-center justify-center text-xl font-bold transition-colors">✕</button>
+                            <button onClick={handleCloseSuspense} className="w-8 h-8 rounded-full bg-neutral-100 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-600 flex items-center justify-center text-sm font-bold transition-colors">✕</button>
                         </div>
 
-                        <div className="space-y-3 max-h-[50vh] overflow-y-auto custom-scrollbar pr-1">
+                        <div className="space-y-2 max-h-[40vh] overflow-y-auto custom-scrollbar pr-1">
                             {suspenseList.map((userAlert, idx) => {
                                 const username = userAlert.username;
                                 return (
-                                    <div key={idx} className="flex items-center justify-between bg-neutral-50 border border-neutral-100 p-3 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-neutral-900 font-black border border-neutral-100 text-sm">
+                                    <div key={idx} className="flex items-center justify-between bg-neutral-50 border border-neutral-100 p-2 rounded-xl shadow-sm">
+                                        <div className="flex items-center gap-2">
+                                            <div className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-neutral-900 font-black border border-neutral-100 text-xs">
                                                 {username.charAt(0).toUpperCase()}
                                             </div>
-                                            <span className="font-bold text-lg text-neutral-800">{username}</span>
+                                            <span className="font-bold text-sm text-neutral-800 truncate max-w-[100px]">{username}</span>
                                         </div>
                                         <div className="flex flex-col items-end">
-                                            <span className="text-[10px] text-neutral-400 font-extrabold uppercase tracking-widest mb-0.5">Đợi</span>
-                                            <div className="flex gap-1 flex-wrap justify-end max-w-[150px]">
+                                            <div className="flex gap-1 flex-wrap justify-end">
                                                 {userAlert.waitingNumbers.map((num, nIdx) => (
-                                                    <span key={nIdx} className="text-kido-red-600 font-black text-lg bg-red-50 px-2 py-0.5 rounded-lg border border-red-100 shadow-sm">{num}</span>
+                                                    <span key={nIdx} className="text-kido-red-600 font-black text-xs bg-red-50 px-1.5 py-0.5 rounded border border-red-100 shadow-sm">{num}</span>
                                                 ))}
                                             </div>
                                         </div>
                                     </div>
                                 );
                             })}
-                        </div>
-
-                        <div className="mt-6 pt-2 text-center">
-                            <button onClick={handleCloseSuspense} className="text-xs font-bold text-neutral-400 hover:text-neutral-600 uppercase tracking-widest py-2 px-4 rounded-full hover:bg-neutral-100 transition-colors">Đóng thông báo</button>
                         </div>
                     </div>
                 </div>

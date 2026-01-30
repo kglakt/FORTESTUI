@@ -101,7 +101,6 @@ export function RightColumn() {
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className="text-sm font-bold text-neutral-800 leading-none truncate max-w-[120px]">{displayName}</span>
-                                                {p.roomId && <span className="text-[10px] text-neutral-400 mt-1">Phòng: {p.roomId}</span>}
                                             </div>
                                         </div>
                                         <Badge variant="outline" className={`text-[10px] px-2 py-0.5 border-0 whitespace-nowrap ${st.color}`}>

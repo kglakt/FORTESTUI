@@ -149,17 +149,17 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
                                 isSuspenseRow ? "z-20" : "z-10",
                                 isMarked
                                     ? clsx(
-                                        currentColor.class, 
+                                        currentColor.class,
                                         "shadow-lg scale-105",
                                         // If marked AND suspense row -> Gold Ring Pulse
                                         isSuspenseRow ? "ring-4 ring-yellow-400 ring-offset-1 animate-pulse" : "ring-1 sm:ring-2 ring-white ring-opacity-50"
-                                      )
+                                    )
                                     : clsx(
                                         // Not Marked
                                         "bg-neutral-50 border border-neutral-100 text-neutral-700 hover:bg-white hover:shadow-md hover:-translate-y-0.5",
                                         // If waiting target (The 1 missing number) -> Extreme highlight
                                         isWaitingTarget && "bg-yellow-300 border-yellow-500 text-red-600 scale-110 shadow-xl ring-4 ring-red-400 ring-offset-1 animate-[bounce_1s_infinite]"
-                                      )
+                                    )
                             )}
                             onClick={() => {
                                 setMarked(prev => {
