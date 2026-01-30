@@ -14,19 +14,21 @@ router.use(requireAuth, requireAdmin);
 
 // === USERS ===
 router.get("/users", async (req, res) => {
-    const page = Number(req.query.page ?? 1);
-    const limit = Number(req.query.limit ?? 20);
-    const search = (req.query.search as string) ?? "";
+    const page = Number(req.query.page || 1);
+    const limit = Number(req.query.limit || 20);
+    const search = req.query.search ? String(req.query.search) : "";
     const skip = (page - 1) * limit;
 
     try {
         const where: any = {};
-        if (search) {
+        // Only add condition if search is not empty
+        if (search && search.trim() !== "") {
             where.username = { contains: search };
         }
 
-        const count = await prisma.user.count({ where });
-        console.log(`[Admin API] GET /users - Search: "${search}" - Found: ${count}`);
+        // DEBUG: Force check total users in DB ignoring filters
+        const totalInDb = await prisma.user.count();
+        console.log(`[UserId: ${(req as any).user?.id}] GET /users. Page: ${page}, Search: "${search}". TotalInDB: ${totalInDb}`);
 
         const [total, users] = await Promise.all([
             prisma.user.count({ where }),
@@ -34,19 +36,32 @@ router.get("/users", async (req, res) => {
                 where,
                 skip,
                 take: limit,
-                orderBy: { createdAt: "desc" },
-                select: {
-                    id: true,
-                    username: true,
-                    displayName: true,
-                    role: true,
-                    isBanned: true,
-                    createdAt: true
-                }
+                orderBy: { createdAt: "desc" }
+                // Removed 'select' to fetch all fields to avoid missing field issues, we can filter in map if needed
+                // But generally safe to return all for admin (pw hash is excluded usually? No, prisma returns all unless excluded)
             })
         ]);
 
-        res.json({ data: users || [], meta: { total, page, limit } });
+        // Sanitize return
+        const safeUsers = users.map(u => ({
+            id: u.id,
+            username: u.username,
+            displayName: u.displayName,
+            role: u.role,
+            isBanned: u.isBanned,
+            createdAt: u.createdAt
+        }));
+
+        res.json({
+            data: safeUsers,
+            meta: {
+                total,
+                page,
+                limit,
+                debugTotal: totalInDb, // Send this to client to see if DB is truly empty
+                debugWhere: JSON.stringify(where)
+            }
+        });
     } catch (e: any) {
         console.error("[Admin API Error] GET /users:", e);
         res.status(500).json({ error: "Internal Server Error", details: e?.message });
