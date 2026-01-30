@@ -105,15 +105,19 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
     });
 
     return (
-        <div className="rounded-[1.5rem] border border-neutral-100 bg-white p-4 sm:p-6 shadow-sm">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-4 sm:mb-6">
-                <div className="text-sm sm:text-base font-bold uppercase tracking-widest text-neutral-400 text-center sm:text-left">Màu đánh dấu</div>
-                <div className="flex flex-wrap gap-2 justify-center">
+        <div className="rounded-[1.5rem] border border-neutral-100 bg-white p-3 sm:p-6 shadow-sm">
+            <div className="flex flex-col gap-2 mb-3 sm:mb-6">
+                <div className="flex items-center justify-between">
+                    <div className="text-xs sm:text-base font-bold uppercase tracking-widest text-neutral-400">Màu đánh dấu</div>
+                    <span className="text-[10px] text-neutral-300 font-medium sm:hidden">Trượt để xem thêm &rarr;</span>
+                </div>
+                {/* Scrollable Color Picker on Mobile */}
+                <div className="flex overflow-x-auto gap-3 pb-2 -mx-2 px-2 scrollbar-none sm:flex-wrap sm:justify-center sm:overflow-visible sm:p-0 sm:gap-2">
                     {COLORS.map((c, i) => (
                         <button
                             key={i}
                             className={clsx(
-                                "w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 transition-all hover:scale-110 shadow-sm active:scale-95",
+                                "w-8 h-8 sm:w-8 sm:h-8 rounded-full border-2 transition-all shrink-0 hover:scale-110 shadow-sm active:scale-95",
                                 c.class.replace("text-white", ""),
                                 i === colorIdx ? "ring-2 ring-offset-2 ring-neutral-300 scale-110" : "opacity-70 hover:opacity-100 scale-100"
                             )}
@@ -124,12 +128,12 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
                 </div>
             </div>
 
-            <div className="grid grid-cols-9 gap-1.5 sm:gap-2">
+            <div className="grid grid-cols-9 gap-1 sm:gap-2">
                 {props.data.map((n, i) => {
                     const rowIdx = Math.floor(i / 9);
                     const isSuspenseRow = suspenseRows[rowIdx];
                     const isMarked = marked.has(n);
-                    
+
                     if (n === 0) {
                         return <div key={i} className={clsx(isSuspenseRow && "bg-yellow-50/50 rounded-sm")} />;
                     }
@@ -137,9 +141,9 @@ export function TicketPreview(props: { data: number[]; drawn: Set<number> }) {
                         <button
                             key={i}
                             className={clsx(
-                                "aspect-[3/4] rounded-xl flex items-center justify-center text-lg sm:text-2xl font-bold transition-all duration-200 z-10",
+                                "aspect-[3/4] rounded-lg sm:rounded-xl flex items-center justify-center text-base sm:text-2xl font-bold transition-all duration-200 z-10",
                                 isMarked
-                                    ? clsx(currentColor.class, "shadow-lg scale-105 ring-2 ring-white ring-opacity-50")
+                                    ? clsx(currentColor.class, "shadow-lg scale-105 ring-1 sm:ring-2 ring-white ring-opacity-50")
                                     : "bg-neutral-50 border border-neutral-100 text-neutral-700 hover:bg-white hover:shadow-md hover:-translate-y-0.5",
                                 isSuspenseRow && !isMarked && "ring-2 ring-yellow-400 ring-offset-1 bg-yellow-50 animate-pulse" // Highlight entire row if waiting
                             )}
