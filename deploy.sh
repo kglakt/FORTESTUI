@@ -32,6 +32,11 @@ if [ -d "server/prisma" ]; then
     chmod -R 777 server/prisma
 fi
 
+# 5b. Chạy migration database (QUAN TRỌNG)
+echo "🗄️ Đang chạy migration database..."
+# Chỉ định schema để đảm bảo đúng file
+npx prisma migrate deploy --schema=server/prisma/schema.prisma
+
 # 6. Cập nhật Nginx Config (Quan trọng để fix lỗi 405)
 echo "🌐 Cập nhật Nginx Configuration..."
 NGINX_CONF_NAME="loto-kido.conf"

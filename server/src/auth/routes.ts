@@ -62,33 +62,38 @@ const loginLimiter = rateLimit({
 
 // router.post("/login", loginLimiter, async (req, res) => {
 router.post("/login", async (req, res) => {
-    console.log("Login attempt:", req.body);
-    const parsed = loginSchema.safeParse(req.body);
-    if (!parsed.success) {
-        console.log("Login validation failed:", parsed.error);
-        return res.status(400).json({ error: "invalid_input" });
+    try {
+        console.log("Login attempt:", req.body);
+        const parsed = loginSchema.safeParse(req.body);
+        if (!parsed.success) {
+            console.log("Login validation failed:", parsed.error);
+            return res.status(400).json({ error: "invalid_input" });
+        }
+
+        const { username, password } = parsed.data;
+        const user = await prisma.user.findUnique({ where: { username } });
+        if (!user) return res.status(401).json({ error: "Sai tài khoản hoặc mật khẩu vui lòng kiểm tra lại hoặc liên hệ admin để được reset mật khẩu" });
+
+        if (user.isBanned) return res.status(403).json({ error: "Tài khoản của bạn đã bị khóa." });
+
+        const ok = await bcrypt.compare(password, user.passwordHash);
+        if (!ok) return res.status(401).json({ error: "Sai tài khoản hoặc mật khẩu vui lòng kiểm tra lại hoặc liên hệ admin để được reset mật khẩu" });
+
+        const payload = { sub: user.id, username: user.username, role: user.role };
+        const accessToken = signAccessToken(payload);
+        const refreshToken = signRefreshToken(payload);
+        const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
+        await prisma.user.update({ where: { id: user.id }, data: { refreshTokenHash } });
+
+        return res.json({
+            user: { id: user.id, username: user.username, displayName: user.displayName, avatar: user.avatar, role: user.role },
+            accessToken,
+            refreshToken
+        });
+    } catch (error) {
+        console.error("Login error:", error);
+        return res.status(500).json({ error: "internal_server_error" });
     }
-
-    const { username, password } = parsed.data;
-    const user = await prisma.user.findUnique({ where: { username } });
-    if (!user) return res.status(401).json({ error: "Sai tài khoản hoặc mật khẩu vui lòng kiểm tra lại hoặc liên hệ admin để được reset mật khẩu" });
-
-    if (user.isBanned) return res.status(403).json({ error: "Tài khoản của bạn đã bị khóa." });
-
-    const ok = await bcrypt.compare(password, user.passwordHash);
-    if (!ok) return res.status(401).json({ error: "Sai tài khoản hoặc mật khẩu vui lòng kiểm tra lại hoặc liên hệ admin để được reset mật khẩu" });
-
-    const payload = { sub: user.id, username: user.username, role: user.role };
-    const accessToken = signAccessToken(payload);
-    const refreshToken = signRefreshToken(payload);
-    const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
-    await prisma.user.update({ where: { id: user.id }, data: { refreshTokenHash } });
-
-    return res.json({
-        user: { id: user.id, username: user.username, displayName: user.displayName, avatar: user.avatar, role: user.role },
-        accessToken,
-        refreshToken
-    });
 });
 
 router.post("/refresh", async (req, res) => {
