@@ -59,7 +59,8 @@ router.get("/users", async (req, res) => {
                 page,
                 limit,
                 debugTotal: totalInDb, // Send this to client to see if DB is truly empty
-                debugWhere: JSON.stringify(where)
+                debugWhere: JSON.stringify(where),
+                debugDbUrl: process.env.DATABASE_URL
             }
         });
     } catch (e: any) {
