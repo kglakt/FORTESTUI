@@ -20,7 +20,7 @@ export default function UserManagement() {
         setLoading(true);
         try {
             const res = await getAdminUsers(token, page, search);
-            setUsers(res.data);
+            setUsers(res.data || []);
             setMeta(res.meta);
         } catch {
             toast.error("Lỗi tải danh sách người dùng");
@@ -80,7 +80,7 @@ export default function UserManagement() {
                                 <tr>
                                     <td colSpan={5} className="p-8 text-center text-gray-500">Đang tải dữ liệu...</td>
                                 </tr>
-                            ) : users.length === 0 ? (
+                            ) : (!users || users.length === 0) ? (
                                 <tr>
                                     <td colSpan={5} className="p-8 text-center text-gray-500">Không tìm thấy người dùng nào</td>
                                 </tr>
