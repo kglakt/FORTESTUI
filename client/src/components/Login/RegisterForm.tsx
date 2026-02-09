@@ -110,18 +110,14 @@ export function RegisterForm() {
 
     return (
         <>
-            {/* Image Cropper Modal (Portal-like behavior if simply rendered here) */}
+            {/* Image Cropper Modal */}
             {isCropping && tempImgSrc && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-                    <div className="bg-white rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200">
-                        <ImageCropper
-                            imageSrc={tempImgSrc}
-                            onCancel={() => { setIsCropping(false); setTempImgSrc(null); }}
-                            onCrop={onCropComplete}
-                            onFileChange={handleFileChange}
-                        />
-                    </div>
-                </div>
+                <ImageCropper
+                    imageSrc={tempImgSrc}
+                    onCancel={() => { setIsCropping(false); setTempImgSrc(null); }}
+                    onCrop={onCropComplete}
+                    onFileChange={handleFileChange}
+                />
             )}
 
             <Card className="w-full max-w-[420px] bg-white/90 border border-white/60 shadow-xl shadow-neutral-200/40 backdrop-blur-xl rounded-[2rem] overflow-hidden">
