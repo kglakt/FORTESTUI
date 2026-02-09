@@ -17,6 +17,9 @@ jobs:
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.SSH_KEY }}
           port: 22
+          timeout: 60s
+          command_timeout: 20m
+          script_stop: true
           script: |
             # Di chuyển vào thư mục
             cd /var/www/LOTODMSBYHUNGDEPTRAI
