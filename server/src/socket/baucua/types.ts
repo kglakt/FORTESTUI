@@ -56,14 +56,14 @@ export interface BauCuaRound {
     result: BauCuaFace[];
     totalBets: Record<BauCuaFace, number>;
     timestamp: number;
-    // Settlement - điểm từng người ván này
+    // Settlement - kết quả từng người ván này
     playerResults?: Array<{
         userId: string;
         username: string;
         displayName: string | null;
-        betCount: number;     // K - số ô cược
-        hitCount: number;     // H - số viên trúng
-        roundPoints: number;  // -K + H
+        betCount: number;     // Tổng điểm đã cược
+        hitCount: number;     // Tổng tiền hoàn (gốc + thưởng) cho ô trúng
+        roundPoints: number;  // Lãi ròng = -betCount + hitCount
     }>;
 }
 

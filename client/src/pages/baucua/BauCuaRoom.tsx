@@ -161,19 +161,21 @@ export default function BauCuaRoom() {
                 faceCount[face]++;
             });
 
-            // Calculate winnings
-            let totalWin = 0;
+            // Tính lãi ròng: mặt trúng k lần → lãi = k × bet, không trúng → thua = -bet
+            let netProfit = 0;
             BAUCUA_FACES.forEach(face => {
                 const betAmount = myBets[face] || 0;
+                if (betAmount <= 0) return;
                 const count = faceCount[face];
-                if (betAmount > 0 && count > 0) {
-                    // Win: bet * count (e.g., bet 100, 2 dice match = win 200)
-                    totalWin += betAmount * count;
+                if (count > 0) {
+                    netProfit += betAmount * count;  // lãi = k × bet
+                } else {
+                    netProfit -= betAmount;           // thua = -bet
                 }
             });
 
-            if (totalWin > 0) {
-                setWinAmount(totalWin);
+            if (netProfit > 0) {
+                setWinAmount(netProfit);
                 setShowWinConfetti(true);
                 // Play win sound after a short delay
                 setTimeout(() => playWin(), 500);

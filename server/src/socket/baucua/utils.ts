@@ -77,7 +77,8 @@ export function countFaceInResult(face: BauCuaFace, result: BauCuaFace[]): numbe
 
 /**
  * Calculate winnings for a player based on their bets and roll result
- * Standard rule: bet on face that appears N times = bet * N (lose bet if 0 times)
+ * Luật: mặt xuất hiện k lần (k>0) → lãi = k × bet; k=0 → thua = -bet
+ * netResult = tổng lãi ròng (dương = thắng, âm = thua)
  */
 export function calculateWinnings(
     playerBets: BauCuaBets,
@@ -93,12 +94,12 @@ export function calculateWinnings(
 
         const appearances = countFaceInResult(face, result);
         if (appearances > 0) {
-            // Win: get back bet + (bet * appearances)
-            const winAmount = betAmount * appearances;
-            totalWin += winAmount;
-            details[face] = winAmount;
+            // Lãi ô trúng = k × bet (nhận lại gốc + thưởng, lãi ròng = k × bet)
+            const profit = betAmount * appearances;
+            totalWin += profit;
+            details[face] = profit;
         } else {
-            // Lose the bet
+            // Thua: mất cược
             totalLoss += betAmount;
             details[face] = -betAmount;
         }

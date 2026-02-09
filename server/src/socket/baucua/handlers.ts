@@ -1254,7 +1254,9 @@ function lockBets(io: Server, room: BauCuaRoom, hostUserId: string, hostUsername
 
 /**
  * Perform reveal helper
- * Cộng điểm thắng = số dice trùng × điểm đã đặt ở ô đó
+ * Luật trả thưởng: mặt xuất hiện k lần (k>0) → hoàn gốc + thưởng k lần = bet × (1+k)
+ * Mặt không xuất hiện → mất cược (đã trừ khi lock)
+ * Lãi ròng ván = -totalBet + Σ (bet × (1+k)) cho mỗi ô trúng
  */
 function performReveal(io: Server, room: BauCuaRoom, hostUserId: string, hostUsername: string) {
     room.phase = BauCuaPhase.REVEAL;
@@ -1286,32 +1288,34 @@ function performReveal(io: Server, room: BauCuaRoom, hostUserId: string, hostUse
         const player = room.players.get(playerId);
         if (!player) continue;
 
-        // Tính điểm thắng = SUM(số dice trùng mặt × điểm đặt ở mặt đó)
-        let winAmount = 0;
+        // Luật trả thưởng: mặt xuất hiện k lần (k>0) → hoàn gốc + thưởng k lần
+        // Tức là nhận lại: bet × (1 + k). Mặt không xuất hiện → mất cược (đã trừ khi lock).
+        let winPayout = 0;   // Tổng tiền hoàn (gốc + thưởng) cho các ô trúng
         for (const face of BAUCUA_FACES) {
             const betOnFace = playerBets[face];
             const diceMatchCount = diceCount[face];
             if (betOnFace > 0 && diceMatchCount > 0) {
-                winAmount += betOnFace * diceMatchCount;
+                // Hoàn gốc + thưởng: bet × (1 + k)
+                winPayout += betOnFace * (1 + diceMatchCount);
             }
         }
 
-        // Cộng điểm thắng
-        player.points += winAmount;
+        // Cộng tiền hoàn cho ô trúng
+        player.points += winPayout;
 
-        // roundPoints = -totalBet + winAmount (totalBet đã trừ khi lock)
-        player.roundPoints = -player.lockedBetsCount + winAmount;
+        // roundPoints = lãi ròng = -totalBet + winPayout
+        player.roundPoints = -player.lockedBetsCount + winPayout;
 
         playerResults.push({
             userId: player.userId,
             username: player.username,
             displayName: player.displayName,
             betCount: player.lockedBetsCount,
-            hitCount: winAmount,
+            hitCount: winPayout,
             roundPoints: player.roundPoints,
         });
 
-        console.log(`[BC] Player ${player.username}: bet ${player.lockedBetsCount}, won ${winAmount}, roundPoints: ${player.roundPoints}, totalPoints: ${player.points}`);
+        console.log(`[BC] Player ${player.username}: bet ${player.lockedBetsCount}, payout ${winPayout}, roundPoints: ${player.roundPoints}, totalPoints: ${player.points}`);
     }
 
     // Những người không cược
