@@ -1,4 +1,4 @@
-import { readAuth, writeAuth, type AuthUser } from "./auth";
+import { readAuth, writeAuth, clearAuth, type AuthUser } from "./auth";
 
 const BASE = import.meta.env.VITE_SERVER_URL || "";
 
@@ -78,10 +78,15 @@ export async function ensureFreshAccessToken(): Promise<string> {
         await me(a.accessToken);
         return a.accessToken;
     } catch {
-        const rotated = await refreshTokens(a.refreshToken);
-        const next = { ...a, accessToken: rotated.accessToken, refreshToken: rotated.refreshToken };
-        writeAuth(next);
-        return next.accessToken;
+        try {
+            const rotated = await refreshTokens(a.refreshToken);
+            const next = { ...a, accessToken: rotated.accessToken, refreshToken: rotated.refreshToken };
+            writeAuth(next);
+            return next.accessToken;
+        } catch {
+            clearAuth();
+            throw { status: 401, error: "unauthorized" };
+        }
     }
 }
 
@@ -124,3 +129,22 @@ export async function closeRoom(token: string, roomCode: string) {
     });
     return json<{ success: true }>(res);
 }
+
+export const api = {
+    async get<T>(path: string): Promise<T> {
+        const token = await ensureFreshAccessToken();
+        const res = await fetch(`${BASE}${path}`, {
+            headers: { authorization: `Bearer ${token}` }
+        });
+        return json<T>(res);
+    },
+    async post<T>(path: string, body: unknown): Promise<T> {
+        const token = await ensureFreshAccessToken();
+        const res = await fetch(`${BASE}${path}`, {
+            method: "POST",
+            headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+            body: JSON.stringify(body)
+        });
+        return json<T>(res);
+    }
+};

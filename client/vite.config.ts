@@ -10,6 +10,7 @@ export default defineConfig({
         port: 5173,
         host: true,
         proxy: {
+            "/api": "http://127.0.0.1:9001",
             "/auth": "http://127.0.0.1:9001",
             "/leaderboard": "http://127.0.0.1:9001",
             "/upload": "http://127.0.0.1:9001",

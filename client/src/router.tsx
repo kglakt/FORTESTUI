@@ -5,9 +5,14 @@ import Register from "./pages/Register";
 import Lobby from "./pages/Lobby";
 import TicketSelect from "./pages/TicketSelect";
 import Gameplay from "./pages/Gameplay";
+import { WalletPage } from "./pages/Wallet";
 import AdminLayout from "./pages/admin/AdminLayout";
 import UserManagement from "./pages/admin/UserManagement";
 import RoomManagement from "./pages/admin/RoomManagement";
+
+// Bầu Cua - Isolated game module
+import { BauCuaLobby, BauCuaRoom } from "./pages/baucua";
+import Bowl3DDemo from "./pages/baucua/Bowl3DDemo";
 
 export const router = createBrowserRouter([
     {
@@ -17,6 +22,12 @@ export const router = createBrowserRouter([
             { path: "/register", element: <Register /> },
             { path: "/tickets", element: <TicketSelect /> },
             { path: "/game", element: <Gameplay /> },
+            { path: "/wallet", element: <WalletPage /> },
+
+            // Bầu Cua Routes (Isolated)
+            { path: "/baucua", element: <BauCuaLobby /> },
+            { path: "/baucua/room", element: <BauCuaRoom /> },
+            { path: "/baucua/demo3d", element: <Bowl3DDemo /> },
 
             // Admin Routes
             {

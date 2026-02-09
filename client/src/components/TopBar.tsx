@@ -15,13 +15,13 @@ export function TopBar({ roomCode }: TopBarProps) {
     const isLobby = loc.pathname === "/";
 
     return (
-        <header className="sticky top-0 z-40 w-full border-b border-neutral-200/50 bg-white/60 backdrop-blur-xl shadow-sm">
-            <div className="container mx-auto max-w-[1600px] flex h-16 items-center justify-between px-4 sm:px-6">
+        <header className="sticky top-0 z-40 w-full border-b border-neutral-200/50 bg-white/60 backdrop-blur-xl shadow-sm flex-shrink-0">
+            <div className="w-full flex h-11 items-center justify-between px-3 sm:px-5 lg:px-6">
                 <Link to="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-                    <div className="bg-white p-1 rounded-lg border border-neutral-100 shadow-sm">
-                        <img src="/header-logo.png" alt="KIDO Group" className="h-6 w-auto object-contain" />
+                    <div className="bg-white p-0.5 rounded-md border border-neutral-100 shadow-sm">
+                        <img src="/header-logo.png" alt="KIDO Group" className="h-5 w-auto object-contain" />
                     </div>
-                    <span className="text-lg font-bold tracking-tight text-neutral-900 border-l-2 border-neutral-200 pl-3 uppercase">DMS LÔ TÔ</span>
+                    <span className="text-sm font-bold tracking-tight text-neutral-900 border-l-2 border-neutral-200 pl-2 uppercase">DMS LÔ TÔ</span>
                     {roomCode && (
                         <Badge variant="outline" className="ml-2 font-mono text-sm">
                             Room: {roomCode}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 768" width="1024" height="768">
+  <!-- Dish/Plate - Antique Gold Ceramic -->
+  <defs>
+    <!-- Main dish gradient -->
+    <radialGradient id="dishGrad" cx="35%" cy="25%" r="70%">
+      <stop offset="0%" stop-color="#E5B82A"/>
+      <stop offset="25%" stop-color="#C9A227"/>
+      <stop offset="60%" stop-color="#8B6914"/>
+      <stop offset="100%" stop-color="#5C4A0F"/>
+    </radialGradient>
+    
+    <!-- Rim highlight -->
+    <linearGradient id="rimHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="rgba(255,235,180,0.7)"/>
+      <stop offset="100%" stop-color="rgba(255,235,180,0)"/>
+    </linearGradient>
+    
+    <!-- Inner shadow -->
+    <radialGradient id="innerShadow" cx="50%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="rgba(0,0,0,0)"/>
+      <stop offset="60%" stop-color="rgba(0,0,0,0.3)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0.5)"/>
+    </radialGradient>
+    
+    <filter id="dishShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="15" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  
+  <!-- Dish body (ellipse bottom half) -->
+  <ellipse cx="512" cy="480" rx="280" ry="100" fill="url(#dishGrad)" filter="url(#dishShadow)"/>
+  
+  <!-- Inner dish surface -->
+  <ellipse cx="512" cy="465" rx="250" ry="75" fill="url(#dishGrad)"/>
+  <ellipse cx="512" cy="465" rx="250" ry="75" fill="url(#innerShadow)"/>
+  
+  <!-- Rim highlight -->
+  <ellipse cx="512" cy="380" rx="280" ry="20" fill="url(#rimHighlight)" opacity="0.6"/>
+  
+  <!-- Decorative gold ring -->
+  <ellipse cx="512" cy="400" rx="260" ry="50" fill="none" stroke="#FFD700" stroke-width="3" opacity="0.25"/>
+</svg>

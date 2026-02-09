@@ -2,6 +2,17 @@ export function clsx(...parts: Array<string | false | null | undefined>) {
     return parts.filter(Boolean).join(" ");
 }
 
+/**
+ * Detect avatar type: "image" (URL path), "emoji", or "none"
+ */
+export function getAvatarType(avatar: string | null | undefined): "image" | "emoji" | "none" {
+    if (!avatar) return "none";
+    // Image paths start with "/" or "http"
+    if (avatar.startsWith("/") || avatar.startsWith("http")) return "image";
+    // Everything else (emoji strings, single characters, etc.)
+    return "emoji";
+}
+
 export function formatName(username: string, displayName?: string | null) {
     return displayName?.trim() ? displayName : username;
 }

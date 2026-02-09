@@ -60,13 +60,10 @@ const loginLimiter = rateLimit({
     legacyHeaders: false
 });
 
-// router.post("/login", loginLimiter, async (req, res) => {
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
     try {
-        console.log("Login attempt:", req.body);
         const parsed = loginSchema.safeParse(req.body);
         if (!parsed.success) {
-            console.log("Login validation failed:", parsed.error);
             return res.status(400).json({ error: "invalid_input" });
         }
 
@@ -131,8 +128,7 @@ router.get("/me", requireAuth, async (req: AuthedRequest, res) => {
 
 router.post("/setup-admin", requireAuth, async (req: AuthedRequest, res) => {
     const { adminKey } = req.body;
-    // Allow the requested key explicitly, or fall back to env var
-    if (adminKey !== "HUNGDEPTRAISO1" && adminKey !== env.ADMIN_KEY) return res.status(403).json({ error: "invalid_key" });
+    if (adminKey !== env.ADMIN_KEY) return res.status(403).json({ error: "invalid_key" });
 
     await prisma.user.update({
         where: { id: req.user!.id },

@@ -1,14 +1,39 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 @import "./styles/theme.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+    html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+    }
+
+    /* Smooth page transitions */
+    * {
+        box-sizing: border-box;
+    }
+
+    html,
+    body {
+        height: 100%;
+        overflow-x: hidden;
+    }
+
+    /* Selection color matching theme */
+    ::selection {
+        background: rgba(220, 38, 38, 0.25);
+        color: inherit;
+    }
+}
+
 @layer utilities {
     .custom-scrollbar::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
+        width: 5px;
+        height: 5px;
     }
 
     .custom-scrollbar::-webkit-scrollbar-track {
@@ -16,12 +41,12 @@
     }
 
     .custom-scrollbar::-webkit-scrollbar-thumb {
-        background: #e5e5e5;
+        background: rgba(0, 0, 0, 0.15);
         border-radius: 99px;
     }
 
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-        background: #d4d4d4;
+        background: rgba(0, 0, 0, 0.25);
     }
 
     /* Hide scrollbar for Chrome, Safari and Opera */
@@ -32,9 +57,7 @@
     /* Hide scrollbar for IE, Edge and Firefox */
     .no-scrollbar {
         -ms-overflow-style: none;
-        /* IE and Edge */
         scrollbar-width: none;
-        /* Firefox */
     }
 
     /* Animations */
@@ -72,13 +95,30 @@
             transform: translateY(0);
         }
     }
-}
 
-html,
-body {
-    height: 100%;
-}
+    /* Glow text utility */
+    .text-glow-gold {
+        text-shadow: 0 0 10px rgba(251, 191, 36, 0.5), 0 0 30px rgba(251, 191, 36, 0.2);
+    }
 
-* {
-    box-sizing: border-box;
+    .text-glow-white {
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.4), 0 0 20px rgba(255, 255, 255, 0.1);
+    }
+
+    /* Gradient border animation */
+    .border-gradient-animate {
+        background: linear-gradient(90deg, #ffd700, #ff6b6b, #4ecdc4, #ffd700);
+        background-size: 300% 100%;
+        animation: gradient-shift 3s linear infinite;
+    }
+
+    @keyframes gradient-shift {
+        0% {
+            background-position: 0% center;
+        }
+
+        100% {
+            background-position: 300% center;
+        }
+    }
 }

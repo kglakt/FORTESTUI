@@ -2,5 +2,13 @@
     "typescript.tsdk": "node_modules\\typescript\\lib",
     "css.lint.unknownAtRules": "ignore",
     "scss.lint.unknownAtRules": "ignore",
-    "less.lint.unknownAtRules": "ignore"
+    "less.lint.unknownAtRules": "ignore",
+    "chat.tools.terminal.autoApprove": {
+        "Set-Content": true,
+        "Get-Process": true,
+        "Rename-Item": true,
+        "npm install": true,
+        ".15.19": true,
+        "netstat": true
+    }
 }

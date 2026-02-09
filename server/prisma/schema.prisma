@@ -26,6 +26,11 @@ model User {
   memberships  RoomMember[]
   chatMessages ChatMessage[]
   winRecords   WinRecord[]
+  wallet       Wallet?
+  transactions Transaction[]
+  paymentOrders PaymentOrder[]
+  walletAccount WalletAccount?
+  walletLedgers WalletLedger[]
 }
 
 model Room {
@@ -123,4 +128,113 @@ model WinRecord {
 
   @@index([userId, createdAt])
   @@index([roomId, createdAt])
+}
+
+model Wallet {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  balance   Int      @default(0) // Số tiền trong ví (VND)
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Transaction {
+  id              String   @id @default(cuid())
+  userId          String
+  // String values: "DEPOSIT" | "WITHDRAW" | "BET" | "WIN" | "REFUND"
+  type            String
+  amount          Int      // Số tiền giao dịch (VND)
+  balanceBefore   Int      // Số dư trước giao dịch
+  balanceAfter    Int      // Số dư sau giao dịch
+  // String values: "PENDING" | "COMPLETED" | "FAILED" | "CANCELLED"
+  status          String   @default("PENDING")
+  description     String?
+  
+  // MoMo payment specific fields
+  momoTransId     String?  @unique // Mã giao dịch từ MoMo
+  momoRequestId   String?  // Request ID khi tạo QR
+  momoOrderId     String?  // Order ID của merchant
+  momoMessage     String?  // Nội dung chuyển khoản
+  momoResultCode  Int?     // Mã kết quả từ MoMo (0 = thành công)
+  
+  createdAt       DateTime @default(now())
+  completedAt     DateTime?
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([momoTransId])
+  @@index([status])
+  @@index([type])
+}
+
+model PaymentOrder {
+  id               String   @id @default(cuid())
+  orderId          String   @unique
+  requestId        String   @unique
+  userId           String
+  amount           Int
+  provider         String
+  status           String   @default("PENDING")
+  momoTransId      String?  @unique
+  rawCreateResponse String?
+  rawIpnPayload    String?
+  rawQueryResponse String?
+  failureCode      String?
+  failureMessage   String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  paidAt           DateTime?
+
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([momoTransId])
+  @@index([orderId])
+}
+
+model WalletAccount {
+  userId    String   @id
+  balance   Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model WalletLedger {
+  id            String   @id @default(cuid())
+  userId        String
+  refType       String
+  refId         String
+  direction     String
+  amount        Int
+  balanceBefore Int
+  balanceAfter  Int
+  metaJson      String?
+  createdAt     DateTime @default(now())
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([refType, refId, direction])
+  @@index([userId, createdAt])
+  @@index([refType, refId])
+}
+
+model PaymentWebhookEvent {
+  id          String   @id @default(cuid())
+  provider    String
+  eventKey    String   @unique
+  payloadJson String
+  processed   Boolean  @default(false)
+  processedAt DateTime?
+  errorMessage String?
+  createdAt   DateTime @default(now())
+
+  @@index([provider, createdAt])
 }

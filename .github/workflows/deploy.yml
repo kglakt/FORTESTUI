@@ -16,7 +16,7 @@ jobs:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
           key: ${{ secrets.SSH_KEY }}
-          port: ${{ secrets.PORT || 22 }}
+          port: 22
           script: |
             # Di chuyển vào thư mục
             cd /var/www/LOTODMSBYHUNGDEPTRAI

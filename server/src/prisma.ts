@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../../node_modules/.prisma/client";
 import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -26,4 +26,4 @@ export const prisma = new PrismaClient({
             url: url,
         },
     },
-});
+}) as any;
