@@ -42,16 +42,18 @@ SEED_ADMIN=true
 EOL
 echo "✅ Server .env updated with DATABASE_URL=file:${DB_PATH}"
 
-# 3. Cài đặt dependencies
+# 3. Cài đặt dependencies (bao gồm devDependencies cho tsc, prisma CLI)
 echo "📦 Đang cài đặt/cập nhật thư viện (npm install)..."
-npm install
+NODE_ENV=development npm install
 
 # 4. Build dự án (Server tsc + Client vite build)
 echo "🔨 Đang build Server & Client..."
 # Server: prisma generate + tsc compile to dist/
 cd server
 npx prisma generate
-npx tsc -p tsconfig.json
+echo "🔨 Compiling TypeScript..."
+npx tsc -p tsconfig.json || { echo "❌ TypeScript compilation failed!"; exit 1; }
+echo "✅ TypeScript compiled successfully to dist/"
 cd ..
 # Client: build Vite
 npm --prefix client run build
