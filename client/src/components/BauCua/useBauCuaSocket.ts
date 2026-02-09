@@ -10,6 +10,7 @@ import type {
     BauCuaChatMessage,
     BauCuaPhase,
     BauCuaFinalSettlement,
+    BauCuaBets,
 } from "./types";
 
 interface UseBauCuaSocketReturn {
