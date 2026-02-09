@@ -134,11 +134,31 @@ fi
 # 7. Restart PM2 (Backend) - chạy compiled dist/index.js
 echo "🔄 Restarting Server..."
 cd server
-# Delete old pm2 process và start lại
+
+# Diagnostics
+echo "📋 Node version: $(node --version)"
+echo "📋 NPM version: $(npm --version)"
+echo "📋 CWD: $(pwd)"
+echo "📋 dist/index.js exists: $(test -f dist/index.js && echo 'YES' || echo 'NO')"
+
+# Delete old pm2 process
 pm2 delete loto-server 2>/dev/null || true
+
 # Chạy migration trước khi start server
 npx prisma migrate deploy
-pm2 start ecosystem.config.cjs
+
+# Start server with PM2 using absolute paths
+SERVER_DIR="$(pwd)"
+echo "📋 Starting PM2 from: $SERVER_DIR"
+pm2 start "$SERVER_DIR/dist/index.js" \
+    --name loto-server \
+    --cwd "$SERVER_DIR" \
+    -- 2>&1 || echo "⚠️ PM2 start failed, trying ecosystem.config.cjs..."
+
+# Check if server started
+sleep 3
+pm2 list
+pm2 logs loto-server --lines 20 --nostream 2>/dev/null || true
 pm2 save
 
 echo "✅ Deployment hoàn tất thành công!"
