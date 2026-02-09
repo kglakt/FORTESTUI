@@ -2,7 +2,8 @@ module.exports = {
     apps: [
         {
             name: "loto-server",
-            script: "dist/index.js",
+            script: "node_modules/.bin/tsx",
+            args: "src/index.ts",
             cwd: "./",
             env: {
                 NODE_ENV: "production",

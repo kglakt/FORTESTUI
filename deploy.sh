@@ -45,9 +45,12 @@ echo "✅ Server .env updated with DATABASE_URL=file:${DB_PATH}"
 echo "📦 Đang cài đặt/cập nhật thư viện (npm install)..."
 npm install
 
-# 4. Build dự án (Server & Client)
+# 4. Build dự án (Server prisma generate + Client build)
 echo "🔨 Đang build Server & Client..."
-npm run build
+# Server: chỉ cần prisma generate (tsx chạy trực tiếp source)
+cd server && npx prisma generate && cd ..
+# Client: build Vite
+npm --prefix client run build
 
 # 5. Cấp quyền cho Database (Để tránh lỗi locked)
 echo "🔑 Cấp quyền ghi cho Database..."
@@ -122,10 +125,11 @@ else
     exit 1
 fi
 
-# 7. Restart PM2 (Backend)
+# 7. Restart PM2 (Backend) - sử dụng tsx chạy trực tiếp source
 echo "🔄 Restarting Server..."
 cd server
-# Reload nếu app đang chạy, hoặc start mới nếu chưa
-pm2 reload loto-server 2>/dev/null || pm2 start ecosystem.config.cjs
+# Delete old pm2 process và start lại với config mới
+pm2 delete loto-server 2>/dev/null || true
+pm2 start ecosystem.config.cjs
 
 echo "✅ Deployment hoàn tất thành công!"
