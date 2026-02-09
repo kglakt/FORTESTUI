@@ -6,7 +6,7 @@ const IS_PROD = NODE_ENV === "production";
 
 function req(name: string, defaultVal?: string): string {
     const v = process.env[name] ?? defaultVal;
-    if (!v) {
+    if (v === undefined || v === null) {
         throw new Error(`Missing environment variable: ${name}`);
     }
     return v;

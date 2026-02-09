@@ -9,6 +9,14 @@
         "Rename-Item": true,
         "npm install": true,
         ".15.19": true,
-        "netstat": true
+        "netstat": true,
+        "/^cd \"\\$env:TEMP\\\\ssh-check\"; node check\\.mjs 2>&1$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "npx tsc": true,
+        "git add": true,
+        "git commit": true,
+        "git push": true
     }
 }
