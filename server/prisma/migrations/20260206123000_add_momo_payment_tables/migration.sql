@@ -89,3 +89,6 @@ CREATE UNIQUE INDEX "PaymentWebhookEvent_eventKey_key" ON "PaymentWebhookEvent"(
 
 -- CreateIndex
 CREATE INDEX "PaymentWebhookEvent_provider_createdAt_idx" ON "PaymentWebhookEvent"("provider", "createdAt");
+
+-- CreateIndex (moved from 20260206065310_add_payment_tables)
+CREATE INDEX "WalletAccount_userId_idx" ON "WalletAccount"("userId");

@@ -1,2 +1,3 @@
--- CreateIndex
-CREATE INDEX "WalletAccount_userId_idx" ON "WalletAccount"("userId");
+-- This migration is intentionally empty.
+-- The WalletAccount index was moved to 20260206123000_add_momo_payment_tables
+-- because WalletAccount table is created there.

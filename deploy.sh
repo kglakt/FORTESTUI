@@ -59,9 +59,14 @@ fi
 echo "🗄️ Đang chạy migration database..."
 cd server
 # Cấp quyền cho file DB nếu có
-if [ -f "dev.db" ]; then
-    chmod 777 dev.db
+if [ -f "prisma/dev.db" ]; then
+    chmod 777 prisma/dev.db
 fi
+
+# Resolve any previously failed migrations before deploying
+echo "🔧 Resolving any failed migrations..."
+npx prisma migrate resolve --rolled-back 20260206065310_add_payment_tables 2>/dev/null || true
+
 # Chạy migration (sẽ tự load .env trong folder server)
 npx prisma migrate deploy
 cd ..
