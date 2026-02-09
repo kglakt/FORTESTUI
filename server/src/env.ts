@@ -32,8 +32,8 @@ export const env = {
     // SECURE: Force user to set ADMIN_KEY
     ADMIN_KEY: req("ADMIN_KEY"),
 
-    JWT_ACCESS_SECRET: reqSecret("JWT_ACCESS_SECRET", "kido-loto-secret-access"),
-    JWT_REFRESH_SECRET: reqSecret("JWT_REFRESH_SECRET", "kido-loto-secret-refresh"),
+    JWT_ACCESS_SECRET: req("JWT_ACCESS_SECRET", "kido-loto-secret-access"),
+    JWT_REFRESH_SECRET: req("JWT_REFRESH_SECRET", "kido-loto-secret-refresh"),
 
     ACCESS_TOKEN_TTL_MINUTES: Number(process.env.ACCESS_TOKEN_TTL_MINUTES ?? "15"),
     REFRESH_TOKEN_TTL_DAYS: Number(process.env.REFRESH_TOKEN_TTL_DAYS ?? "7"),
@@ -42,13 +42,13 @@ export const env = {
 
     CHAT_COOLDOWN_MS: Number(process.env.CHAT_COOLDOWN_MS ?? "1200"),
 
-    MOMO_PARTNER_CODE: req("MOMO_PARTNER_CODE"),
-    MOMO_ACCESS_KEY: req("MOMO_ACCESS_KEY"),
-    MOMO_SECRET_KEY: req("MOMO_SECRET_KEY"),
+    MOMO_PARTNER_CODE: req("MOMO_PARTNER_CODE", ""),
+    MOMO_ACCESS_KEY: req("MOMO_ACCESS_KEY", ""),
+    MOMO_SECRET_KEY: req("MOMO_SECRET_KEY", ""),
     MOMO_PUBLIC_KEY: process.env.MOMO_PUBLIC_KEY ?? "",
     MOMO_BASE_URL: req("MOMO_BASE_URL", process.env.MOMO_ENDPOINT ?? "https://test-payment.momo.vn"),
-    MOMO_REDIRECT_URL: req("MOMO_REDIRECT_URL"),
-    MOMO_IPN_URL: req("MOMO_IPN_URL"),
+    MOMO_REDIRECT_URL: req("MOMO_REDIRECT_URL", ""),
+    MOMO_IPN_URL: req("MOMO_IPN_URL", ""),
     MOMO_REQUEST_TIMEOUT_MS: Number(process.env.MOMO_REQUEST_TIMEOUT_MS ?? "30000"),
     MOMO_ALLOWED_SOURCE_IPS: process.env.MOMO_ALLOWED_SOURCE_IPS ?? "",
 

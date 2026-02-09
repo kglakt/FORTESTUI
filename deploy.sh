@@ -33,11 +33,12 @@ CLIENT_ORIGIN=https://chillwithdms.io.vn
 # Dùng file: kết hợp đường dẫn tuyệt đối để tránh sai sót giữa Prisma CLI và Runtime
 DATABASE_URL="file:${DB_PATH}"
 ADMIN_KEY=HUNGDEPTRAISO1
-JWT_ACCESS_SECRET=kido-loto-secret-access
-JWT_REFRESH_SECRET=kido-loto-secret-refresh
+JWT_ACCESS_SECRET=kido-loto-prod-jwt-access-$(hostname)-2026
+JWT_REFRESH_SECRET=kido-loto-prod-jwt-refresh-$(hostname)-2026
 ACCESS_TOKEN_TTL_MINUTES=15
 REFRESH_TOKEN_TTL_DAYS=7
 CHAT_COOLDOWN_MS=1200
+SEED_ADMIN=true
 EOL
 echo "✅ Server .env updated with DATABASE_URL=file:${DB_PATH}"
 
