@@ -1,4 +1,5 @@
 import { Router, type Request } from "express";
+import type { WalletLedger } from "@prisma/client";
 import { requireAuth, type AuthedRequest } from "../auth/middleware";
 import { createMoMoService } from "./momo.service";
 import { walletService } from "./wallet.service";
@@ -102,7 +103,12 @@ router.get("/transactions", requireAuth, async (req: AuthedRequest, res) => {
             },
         });
 
-        const ledgerByOrder = new Map(ledger.map((item) => [item.refId, item]));
+        const ledgerByOrder = new Map<string, WalletLedger>();
+        for (const item of ledger) {
+            if (item.refId) {
+                ledgerByOrder.set(item.refId, item);
+            }
+        }
 
         const transactions = orders.map((order) => {
             const entry = ledgerByOrder.get(order.orderId);
