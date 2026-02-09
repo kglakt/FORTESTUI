@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { prisma } from "../../prisma";
+import { prisma } from "../../prisma.js";
 import {
     creditWalletFromMomo,
     createMomoTopup,
     processMomoIpn,
     reconcilePendingOrders,
-} from "../momo.topup.service";
+} from "../momo.topup.service.js";
 
 async function resetTables() {
     await prisma.paymentWebhookEvent.deleteMany();

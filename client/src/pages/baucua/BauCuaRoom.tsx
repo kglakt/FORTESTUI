@@ -373,9 +373,9 @@ export default function BauCuaRoom() {
                             {/* Ambient glow behind bowl */}
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                 <div className={`w-32 h-32 rounded-full blur-3xl opacity-30 transition-colors duration-1000 ${phase === "SHAKING" ? "bg-red-500 animate-pulse"
-                                        : phase === "REVEAL" ? "bg-yellow-400"
-                                            : phase === "BETTING_OPEN" ? "bg-emerald-400"
-                                                : "bg-white/20"
+                                    : phase === "REVEAL" ? "bg-yellow-400"
+                                        : phase === "BETTING_OPEN" ? "bg-emerald-400"
+                                            : "bg-white/20"
                                     }`} />
                             </div>
                             <Bowl3D

@@ -1,7 +1,7 @@
 import crypto from "crypto";
-import { prisma } from "../prisma";
-import { env } from "../env";
-import { createMoMoService } from "../wallet/momo.service";
+import { prisma } from "../prisma.js";
+import { env } from "../env.js";
+import { createMoMoService } from "../wallet/momo.service.js";
 
 const PROVIDER = "MOMO";
 const REF_TYPE = "MOMO_TOPUP";

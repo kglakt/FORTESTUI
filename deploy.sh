@@ -45,10 +45,13 @@ echo "✅ Server .env updated with DATABASE_URL=file:${DB_PATH}"
 echo "📦 Đang cài đặt/cập nhật thư viện (npm install)..."
 npm install
 
-# 4. Build dự án (Server prisma generate + Client build)
+# 4. Build dự án (Server tsc + Client vite build)
 echo "🔨 Đang build Server & Client..."
-# Server: chỉ cần prisma generate (tsx chạy trực tiếp source)
-cd server && npx prisma generate && cd ..
+# Server: prisma generate + tsc compile to dist/
+cd server
+npx prisma generate
+npx tsc -p tsconfig.json
+cd ..
 # Client: build Vite
 npm --prefix client run build
 
@@ -125,11 +128,14 @@ else
     exit 1
 fi
 
-# 7. Restart PM2 (Backend) - sử dụng tsx chạy trực tiếp source
+# 7. Restart PM2 (Backend) - chạy compiled dist/index.js
 echo "🔄 Restarting Server..."
 cd server
-# Delete old pm2 process và start lại với config mới
+# Delete old pm2 process và start lại
 pm2 delete loto-server 2>/dev/null || true
+# Chạy migration trước khi start server
+npx prisma migrate deploy
 pm2 start ecosystem.config.cjs
+pm2 save
 
 echo "✅ Deployment hoàn tất thành công!"

@@ -1,15 +1,15 @@
 import { Router, type Request } from "express";
 import type { WalletLedger } from "@prisma/client";
-import { requireAuth, type AuthedRequest } from "../auth/middleware";
-import { createMoMoService } from "./momo.service";
-import { walletService } from "./wallet.service";
-import { prisma } from "../prisma";
-import { env } from "../env";
+import { requireAuth, type AuthedRequest } from "../auth/middleware.js";
+import { createMoMoService } from "./momo.service.js";
+import { walletService } from "./wallet.service.js";
+import { prisma } from "../prisma.js";
+import { env } from "../env.js";
 import {
     createMomoTopup,
     processMomoIpn,
     queryMomoOrder,
-} from "../payments/momo.topup.service";
+} from "../payments/momo.topup.service.js";
 import { z } from "zod";
 
 const router = Router();

@@ -1,6 +1,6 @@
 import cron from "node-cron";
-import { env } from "../env";
-import { reconcilePendingOrders } from "./momo.topup.service";
+import { env } from "../env.js";
+import { reconcilePendingOrders } from "./momo.topup.service.js";
 
 export function startPaymentReconciler() {
     const schedule = env.PAYMENT_RECONCILE_CRON;

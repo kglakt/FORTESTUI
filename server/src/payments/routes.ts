@@ -1,11 +1,11 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
-import { env } from "../env";
-import { requireAuth, type AuthedRequest } from "../auth/middleware";
-import { createMoMoService } from "../wallet/momo.service";
-import { createMomoTopup, processMomoIpn, queryMomoOrder } from "./momo.topup.service";
-import { prisma } from "../prisma";
+import { env } from "../env.js";
+import { requireAuth, type AuthedRequest } from "../auth/middleware.js";
+import { createMoMoService } from "../wallet/momo.service.js";
+import { createMomoTopup, processMomoIpn, queryMomoOrder } from "./momo.topup.service.js";
+import { prisma } from "../prisma.js";
 
 const router = Router();
 

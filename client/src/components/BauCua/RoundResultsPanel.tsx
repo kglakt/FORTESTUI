@@ -126,22 +126,20 @@ export function RoundResultsPanel({
                                         initial={{ opacity: 0, x: -20 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         transition={{ delay: idx * 0.05 }}
-                                        className={`rounded-xl p-3 border transition-all ${
-                                            isWinner
+                                        className={`rounded-xl p-3 border transition-all ${isWinner
                                                 ? "bg-green-500/10 border-green-500/30"
                                                 : isLoser
-                                                ? "bg-red-500/10 border-red-500/30"
-                                                : "bg-white/5 border-white/10"
-                                        }`}
+                                                    ? "bg-red-500/10 border-red-500/30"
+                                                    : "bg-white/5 border-white/10"
+                                            }`}
                                     >
                                         {/* Player name + result */}
                                         <div className="flex items-center justify-between mb-2">
                                             <div className="flex items-center gap-2">
-                                                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                                                    isWinner ? "bg-green-500 text-white" :
-                                                    isLoser ? "bg-red-500 text-white" :
-                                                    "bg-gray-600 text-gray-300"
-                                                }`}>
+                                                <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${isWinner ? "bg-green-500 text-white" :
+                                                        isLoser ? "bg-red-500 text-white" :
+                                                            "bg-gray-600 text-gray-300"
+                                                    }`}>
                                                     {(player.displayName || player.username).charAt(0).toUpperCase()}
                                                 </div>
                                                 <div>
@@ -155,13 +153,12 @@ export function RoundResultsPanel({
                                                     )}
                                                 </div>
                                             </div>
-                                            <div className={`text-sm font-black px-2 py-0.5 rounded-lg ${
-                                                isWinner
+                                            <div className={`text-sm font-black px-2 py-0.5 rounded-lg ${isWinner
                                                     ? "bg-green-500/20 text-green-400"
                                                     : isLoser
-                                                    ? "bg-red-500/20 text-red-400"
-                                                    : "bg-white/10 text-white/50"
-                                            }`}>
+                                                        ? "bg-red-500/20 text-red-400"
+                                                        : "bg-white/10 text-white/50"
+                                                }`}>
                                                 {player.roundPoints > 0 ? "+" : ""}{player.roundPoints}
                                             </div>
                                         </div>
@@ -177,11 +174,10 @@ export function RoundResultsPanel({
                                                     return (
                                                         <div
                                                             key={face}
-                                                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-semibold border ${
-                                                                matched
+                                                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-semibold border ${matched
                                                                     ? "bg-green-500/20 border-green-500/40 text-green-300"
                                                                     : "bg-red-500/15 border-red-500/30 text-red-300"
-                                                            }`}
+                                                                }`}
                                                         >
                                                             <span>{FACE_EMOJI[face]}</span>
                                                             <span>{bet}</span>

@@ -6,9 +6,9 @@
     "main": "dist/index.js",
     "scripts": {
         "dev": "tsx watch src/index.ts",
-        "build": "npx prisma generate && tsc -p tsconfig.json --noEmit",
+        "build": "npx prisma generate && tsc -p tsconfig.json",
         "postinstall": "prisma generate",
-        "start": "npx prisma migrate deploy && tsx src/index.ts",
+        "start": "npx prisma migrate deploy && node dist/index.js",
         "db:generate": "prisma generate",
         "db:migrate": "prisma migrate dev",
         "test": "tsx --test src/**/*.test.ts"
@@ -24,7 +24,6 @@
         "jsonwebtoken": "^9.0.2",
         "node-cron": "^3.0.3",
         "socket.io": "^4.7.5",
-        "tsx": "^4.16.2",
         "zod": "^3.23.8"
     },
     "devDependencies": {
@@ -35,6 +34,7 @@
         "@types/node": "^20.14.10",
         "prisma": "^5.18.0",
         "supertest": "^7.0.0",
+        "tsx": "^4.16.2",
         "typescript": "^5.5.4"
     }
 }

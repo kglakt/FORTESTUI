@@ -1,5 +1,5 @@
-import { createMoMoService } from "./momo.service";
-import { walletService } from "./wallet.service";
+import { createMoMoService } from "./momo.service.js";
+import { walletService } from "./wallet.service.js";
 
 /**
  * Cronjob: Tự động kiểm tra các giao dịch PENDING với MoMo
