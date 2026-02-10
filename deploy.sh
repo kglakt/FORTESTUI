@@ -140,25 +140,41 @@ echo "📋 Node version: $(node --version)"
 echo "📋 NPM version: $(npm --version)"
 echo "📋 CWD: $(pwd)"
 echo "📋 dist/index.js exists: $(test -f dist/index.js && echo 'YES' || echo 'NO')"
+echo "📋 .env exists: $(test -f .env && echo 'YES' || echo 'NO')"
+echo "📋 ecosystem.config.cjs exists: $(test -f ecosystem.config.cjs && echo 'YES' || echo 'NO')"
 
-# Delete old pm2 process
+# Xóa ecosystem.config.js nếu tồn tại (gây lỗi ESM với PM2)
+if [ -f "ecosystem.config.js" ]; then
+    echo "⚠️ Removing ecosystem.config.js (incompatible with ESM)..."
+    rm -f ecosystem.config.js
+fi
+
+# Stop & delete old PM2 process
+pm2 stop loto-server 2>/dev/null || true
 pm2 delete loto-server 2>/dev/null || true
 
 # Chạy migration trước khi start server
 npx prisma migrate deploy
 
-# Start server with PM2 using absolute paths
-SERVER_DIR="$(pwd)"
-echo "📋 Starting PM2 from: $SERVER_DIR"
-pm2 start "$SERVER_DIR/dist/index.js" \
-    --name loto-server \
-    --cwd "$SERVER_DIR" \
-    -- 2>&1 || echo "⚠️ PM2 start failed, trying ecosystem.config.cjs..."
+# Start server with PM2 using ecosystem.config.cjs (đáng tin cậy nhất)
+echo "📋 Starting PM2 with ecosystem.config.cjs..."
+pm2 start ecosystem.config.cjs
 
-# Check if server started
-sleep 3
+# Chờ server khởi động
+echo "⏳ Waiting for server to start..."
+sleep 5
+
+# Kiểm tra server đã chạy chưa
 pm2 list
-pm2 logs loto-server --lines 20 --nostream 2>/dev/null || true
+
+# Kiểm tra health endpoint
+echo "🔍 Checking server health..."
+curl -s http://127.0.0.1:9001/health || echo "⚠️ Health check failed (server might still be starting)"
+
+# Hiện logs để debug nếu cần
+pm2 logs loto-server --lines 30 --nostream 2>/dev/null || true
+
+# Save PM2 process list (auto-start on reboot)
 pm2 save
 
 echo "✅ Deployment hoàn tất thành công!"

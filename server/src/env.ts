@@ -1,5 +1,19 @@
 import dotenv from "dotenv";
-dotenv.config();
+import path from "path";
+import { fileURLToPath } from "url";
+
+// Robust .env loading: try CWD first, then fallback to server root
+const __env_dirname = path.dirname(fileURLToPath(import.meta.url));
+const serverRoot = path.resolve(__env_dirname, "..");
+
+// Try loading from CWD (normal case)
+const result = dotenv.config();
+if (result.error) {
+    // Fallback: load from server root directory (when PM2 CWD is wrong)
+    console.warn("[ENV] .env not found in CWD, trying server root:", serverRoot);
+    dotenv.config({ path: path.join(serverRoot, ".env") });
+}
+console.log("[ENV] Loaded from:", result.error ? serverRoot : process.cwd());
 
 const NODE_ENV = process.env.NODE_ENV ?? "development";
 const IS_PROD = NODE_ENV === "production";
