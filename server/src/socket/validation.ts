@@ -46,3 +46,8 @@ export const sendMessageSchema = z.object({
     content: z.string().min(1).max(300),
     requestId: z.string().min(8).max(128)
 });
+
+export const transferHostSchema = z.object({
+    newHostUserId: z.string().min(1),
+    requestId: z.string().min(8).max(128)
+});

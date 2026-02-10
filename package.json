@@ -1,5 +1,8 @@
 {
     "name": "loto-kido",
+    "version": "1.0.0",
+    "author": "anh Ba Hưng",
+    "description": "DMS Lô Tô - Trò chơi giải trí trực tuyến | © 2026 anh Ba Hưng",
     "private": true,
     "workspaces": [
         "client",

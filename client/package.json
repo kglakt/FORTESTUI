@@ -1,6 +1,7 @@
 {
     "name": "loto-kido-client",
     "version": "1.0.0",
+    "author": "anh Ba Hưng",
     "private": true,
     "type": "module",
     "scripts": {

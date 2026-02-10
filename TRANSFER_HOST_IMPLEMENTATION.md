@@ -387,5 +387,5 @@ cd client && npm run dev
 ---
 
 **Implementation Date**: February 6, 2026  
-**Implemented By**: AI Code Assistant  
+**Implemented By**: anh Ba Hưng  
 **Feature Request**: Transfer Host cho game Bầu Cua

@@ -1,3 +1,7 @@
+/**
+ * DMS Lô Tô - Server
+ * © 2026 anh Ba Hưng. All rights reserved.
+ */
 import http from "http";
 import express from "express";
 import cors from "cors";
@@ -97,8 +101,20 @@ startPaymentReconciler();
 
 
 server.listen(env.PORT, "0.0.0.0", () => {
-    console.log(`Server listening on port ${env.PORT} (0.0.0.0)`);
+    console.log(`\n\x1b[31m` +
+        `  ██████╗ █████╗███████╗    ██╗  ██╗██╗   ██╗███╗   ██╗ ██████╗\n` +
+        `  ██╔═══██╗██╔══██╗╚══════╝    ██║  ██║██║   ██║████╗  ██║██╔════╝\n` +
+        `  ██████╔╝███████║         ███████║██║   ██║██╔██╗ ██║██║  ███╗\n` +
+        `  ██╔═══██╗██╔══██║         ██╔══██║██║   ██║██║╚██╗██║██║   ██║\n` +
+        `  ██████╔╝██║  ██║         ██║  ██║╚██████╔╝██║ ╚████║╚██████╔╝\n` +
+        `  ╚═════╝ ╚═╝  ╚═╝         ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝ ╚═════╝\n` +
+        `\x1b[0m\x1b[33m` +
+        `  ══════════════════════════════════════════════════════\n` +
+        `  ║  DMS LÔ TÔ Server  │  © 2026 anh Ba Hưng           ║\n` +
+        `  ══════════════════════════════════════════════════════\n` +
+        `\x1b[0m\x1b[36m` +
+        `  ▶ Port: ${env.PORT}  |  ▶ Status: READY\n` +
+        `\x1b[0m`);
     console.log("CWD:", process.cwd());
     console.log("DATABASE_URL:", env.DATABASE_URL);
-    console.log("READY");
 });

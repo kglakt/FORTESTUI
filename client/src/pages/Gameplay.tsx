@@ -39,6 +39,7 @@ export default function Gameplay() {
     const [winnerModal, setWinnerModal] = useState<any>(null);
     const [globalSuspense, setGlobalSuspense] = useState<any[]>([]);
     const acknowledgedRef = useRef<Set<string>>(new Set());
+    const [transferTarget, setTransferTarget] = useState<any>(null);
 
     useEffect(() => {
         if (!auth) {
@@ -123,6 +124,10 @@ export default function Gameplay() {
                 }
             };
 
+            const onHostTransferred = (data: any) => {
+                toast.success(`👑 Quyền chủ phòng đã chuyển cho ${data.newHostName}`, { id: "host-transfer" });
+            };
+
             s.on("room_state", onRoomState);
             s.on("room_update", onRoomUpdate);
             s.on("players_update", onPlayersUpdate);
@@ -136,6 +141,7 @@ export default function Gameplay() {
             s.on("system_message", onSystemMessage);
             s.on("room_cancelled", onRoomCancelled);
             s.on("suspense_alert", onSuspenseAlert);
+            s.on("host_transferred", onHostTransferred);
 
             socketCleanup = () => {
                 s.off("room_state", onRoomState);
@@ -151,6 +157,7 @@ export default function Gameplay() {
                 s.off("system_message", onSystemMessage);
                 s.off("room_cancelled", onRoomCancelled);
                 s.off("suspense_alert", onSuspenseAlert);
+                s.off("host_transferred", onHostTransferred);
             };
 
             if (auth.roomCode) s.emit("join_room", { roomCode: auth.roomCode });
@@ -215,6 +222,13 @@ export default function Gameplay() {
         if (!socket) return;
         socket.emit("start_game", { requestId: crypto.randomUUID() });
         toast.success("Đang bắt đầu trò chơi...");
+    };
+
+    const handleTransferHost = (targetUserId: string) => {
+        if (!socket) return;
+        socket.emit("transfer_host", { newHostUserId: targetUserId, requestId: crypto.randomUUID() });
+        setTransferTarget(null);
+        toast.success("Đang chuyển quyền chủ phòng...", { id: "transfer-host" });
     };
 
     const handleCloseSuspense = () => {
@@ -495,6 +509,16 @@ export default function Gameplay() {
                                             </div>
                                             {/* Optional: Show role if admin */}
                                             {p.role === "ADMIN" && <span className="text-[8px] text-kido-red-600 font-bold uppercase">Quản Trị Viên</span>}
+                                        {/* Transfer Host Button - only visible to admin, for non-admin players */}
+                                        {isAdmin && p.role !== "ADMIN" && (
+                                            <button
+                                                onClick={() => setTransferTarget(p)}
+                                                className="text-[9px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 hover:text-amber-800 transition-colors font-bold mt-0.5"
+                                                title={`Chuyển host cho ${p.user?.displayName || p.user?.username}`}
+                                            >
+                                                👑 Chuyển host
+                                            </button>
+                                        )}
                                         </div>
                                     </div>
                                 );
@@ -586,6 +610,35 @@ export default function Gameplay() {
                                 Đóng
                             </Button>
                         </Card>
+                    </div>
+                </div>
+            )}
+
+            {/* Transfer Host Confirmation Modal */}
+            {transferTarget && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+                    <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-8 text-center border border-neutral-200">
+                        <div className="w-16 h-16 mx-auto rounded-full bg-amber-100 flex items-center justify-center text-3xl mb-4">👑</div>
+                        <h3 className="text-xl font-black text-neutral-900 mb-2">Chuyển quyền chủ phòng?</h3>
+                        <p className="text-sm text-neutral-500 mb-1">Bạn sắp chuyển quyền host cho:</p>
+                        <p className="text-lg font-bold text-amber-700 mb-4">{transferTarget.user?.displayName || transferTarget.user?.username}</p>
+                        <p className="text-xs text-neutral-400 mb-6 bg-neutral-50 rounded-xl p-3 border border-neutral-100">
+                            ⚠️ Sau khi chuyển, bạn sẽ <strong>mất toàn bộ quyền quản trị</strong> và trở thành người chơi thường. Hành động này không thể hoàn tác.
+                        </p>
+                        <div className="space-y-3">
+                            <button
+                                onClick={() => handleTransferHost(transferTarget.user?.id)}
+                                className="w-full h-12 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold rounded-xl shadow-lg shadow-amber-200 transition-all active:scale-95"
+                            >
+                                👑 Xác nhận chuyển host
+                            </button>
+                            <button
+                                onClick={() => setTransferTarget(null)}
+                                className="w-full h-10 bg-neutral-100 hover:bg-neutral-200 text-neutral-600 font-medium rounded-xl transition-colors"
+                            >
+                                Hủy bỏ
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}

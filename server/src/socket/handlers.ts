@@ -3,7 +3,7 @@ import { prisma } from "../prisma.js";
 import { env } from "../env.js";
 import { IdempotencyStore } from "../utils/idempotency.js";
 import { sanitizeChatText } from "../utils/sanitize.js";
-import { createRoomSchema, joinRoomSchema, lockTicketSchema, changeTicketSchema, requestIdSchema, setStatusSchema, sendMessageSchema } from "./validation.js";
+import { createRoomSchema, joinRoomSchema, lockTicketSchema, changeTicketSchema, requestIdSchema, setStatusSchema, sendMessageSchema, transferHostSchema } from "./validation.js";
 import type { RoomSettings, RoomView, PlayerView, TicketView, GameView } from "./types.js";
 import { Prisma } from "@prisma/client";
 import { ActivityStatus, ChatType, MemberRole, RoomStatus } from "./types.js";
@@ -1067,6 +1067,73 @@ export function registerSocketHandlers(io: Server) {
             } catch (e) {
                 console.error("Error cancelling room:", e);
                 emitError("cancel_room", "internal_error", "Failed to cancel room", requestId);
+            }
+        });
+
+        socket.on("transfer_host", async (payload: any) => {
+            if (!socket.data.roomId) return;
+            const roomId = socket.data.roomId;
+            const parsed = transferHostSchema.safeParse(payload);
+            if (!parsed.success) return emitError("transfer_host", "invalid_input", "Invalid input");
+
+            const { newHostUserId, requestId } = parsed.data;
+            const idemKey = `${userId}:${roomId}:transfer_host:${requestId}`;
+            if (idem.has(idemKey)) return;
+            idem.add(idemKey);
+
+            const room = await prisma.room.findUnique({ where: { id: roomId } });
+            if (!room) return emitError("transfer_host", "room_not_found", "Room not found", requestId);
+            if (room.adminUserId !== userId) return emitError("transfer_host", "forbidden", "Chỉ host mới được chuyển quyền", requestId);
+            if (newHostUserId === userId) return emitError("transfer_host", "same_user", "Không thể chuyển cho chính mình", requestId);
+
+            // Check new host exists in room
+            const newHostMember = await prisma.roomMember.findUnique({
+                where: { roomId_userId: { roomId, userId: newHostUserId } },
+                include: { user: true }
+            });
+            if (!newHostMember) return emitError("transfer_host", "user_not_in_room", "Người chơi không có trong phòng", requestId);
+
+            try {
+                await prisma.$transaction(async (tx: any) => {
+                    // Update Room.adminUserId
+                    await tx.room.update({ where: { id: roomId }, data: { adminUserId: newHostUserId } });
+                    // Old host -> PLAYER
+                    await tx.roomMember.update({
+                        where: { roomId_userId: { roomId, userId } },
+                        data: { role: MemberRole.PLAYER }
+                    });
+                    // New host -> ADMIN
+                    await tx.roomMember.update({
+                        where: { roomId_userId: { roomId, userId: newHostUserId } },
+                        data: { role: MemberRole.ADMIN }
+                    });
+                });
+
+                const newHostName = newHostMember.user.displayName || newHostMember.user.username;
+                await systemMessage(roomId, `👑 Quyền chủ phòng đã được chuyển cho ${newHostName}`);
+
+                // Broadcast updated state to everyone
+                await broadcastRoomInfo(roomId);
+                await broadcastPlayers(roomId);
+
+                // Send full room_state to ALL sockets in the room so me.role updates
+                const socketsInRoom = await io.in(roomId).fetchSockets();
+                for (const s of socketsInRoom) {
+                    const sUserId = (s.data as any).userId;
+                    if (sUserId) {
+                        const personalState = await buildRoomState(roomId, sUserId);
+                        if (personalState) s.emit("room_state", personalState);
+                    }
+                }
+
+                io.to(roomId).emit("host_transferred", {
+                    oldHostUserId: userId,
+                    newHostUserId,
+                    newHostName
+                });
+            } catch (e) {
+                console.error("Transfer host error:", e);
+                emitError("transfer_host", "internal_error", "Chuyển host thất bại", requestId);
             }
         });
 
