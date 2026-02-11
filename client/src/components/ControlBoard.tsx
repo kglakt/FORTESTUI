@@ -131,16 +131,6 @@ export function ControlBoard({
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
-                    {/* Latest Chip */}
-                    {latestNumber && (
-                        <div className="mb-6 flex flex-col items-center justify-center p-4 bg-white rounded-2xl border border-neutral-100 shadow-sm">
-                            <span className="text-xs text-neutral-400 font-bold mb-1 uppercase">Số vừa quay</span>
-                            <div className="w-16 h-16 rounded-full bg-neutral-900 text-white flex items-center justify-center text-3xl font-black shadow-lg shadow-neutral-200">
-                                {latestNumber}
-                            </div>
-                        </div>
-                    )}
-
                     {/* Grid */}
                     {history.length > 0 ? (
                         <div className="grid grid-cols-5 gap-2">
