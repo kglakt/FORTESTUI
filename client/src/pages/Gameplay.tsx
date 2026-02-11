@@ -484,11 +484,6 @@ export default function Gameplay() {
                             </div> {/* End inner wrapper */}
                         </div> {/* End padding container */}
                     </main>
-
-                    {/* Fixed Footer */}
-                    <div className="flex-none p-4 w-full flex justify-center border-t border-neutral-200/30 bg-white/30 backdrop-blur-sm z-20">
-                        <LobbyFooter className="border-none shadow-none bg-transparent p-0 m-0 w-auto" />
-                    </div>
                 </div>
 
                 {/* RIGHT: Chat & Players (Desktop) */}
