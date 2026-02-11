@@ -445,7 +445,7 @@ export default function Gameplay() {
                                                 {/* My Ticket */}
                                                 <div className="flex-1 w-full flex items-center justify-center min-h-0 py-2 sm:py-4 overflow-y-auto overflow-x-hidden custom-scrollbar">
                                                     {myTicket ? (
-                                                        <div className="w-full max-w-[380px] lg:max-w-md scale-90 flex flex-col items-center">
+                                                        <div className="w-full max-w-[540px] lg:max-w-2xl flex flex-col items-center">
                                                             <div className="transform transition hover:scale-[1.01] duration-300 w-full mb-4">
                                                                 <div className="bg-white p-2 rounded-[2rem] shadow-2xl shadow-neutral-200/50 border border-neutral-100 ring-4 ring-neutral-50/50">
                                                                     <TicketPreview data={myTicket.data} drawn={drawnSet} />
