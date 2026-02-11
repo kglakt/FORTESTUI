@@ -283,8 +283,47 @@ export default function Gameplay() {
 
                 {/* CENTER: Game Area */}
                 <div className="flex-1 h-full relative flex flex-col min-w-0 z-10 bg-transparent">
+
+                    {/* Suspense Alert Banner - ngang, gọn, không đè lên chat/control */}
+                    {suspenseList.length > 0 && (
+                        <div className="shrink-0 w-full px-2 pt-2 animate-in slide-in-from-top-2 fade-in duration-300 z-30">
+                            <div className="bg-yellow-50/95 backdrop-blur-md border-2 border-yellow-400 rounded-2xl shadow-lg px-3 py-2 max-w-3xl mx-auto">
+                                <div className="flex items-center gap-3">
+                                    {/* Icon + Title */}
+                                    <div className="flex items-center gap-2 shrink-0">
+                                        <div className="w-7 h-7 bg-yellow-200 rounded-full flex items-center justify-center text-sm animate-pulse">🔥</div>
+                                        <div className="flex flex-col leading-tight">
+                                            <span className="text-xs font-black uppercase text-yellow-700">CÓ BIẾN!</span>
+                                            <span className="text-[9px] font-bold text-yellow-600/70">{suspenseList.length} người chờ kinh</span>
+                                        </div>
+                                    </div>
+
+                                    {/* Player chips - scrollable horizontal */}
+                                    <div className="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
+                                        {suspenseList.map((userAlert, idx) => (
+                                            <div key={idx} className="flex items-center gap-1.5 bg-white/80 border border-yellow-200 rounded-xl px-2.5 py-1.5 shadow-sm shrink-0">
+                                                <div className="w-6 h-6 rounded-full bg-yellow-100 flex items-center justify-center text-[10px] font-black text-yellow-800 border border-yellow-200 shrink-0">
+                                                    {userAlert.username.charAt(0).toUpperCase()}
+                                                </div>
+                                                <span className="font-bold text-xs text-neutral-800 truncate max-w-[80px]">{userAlert.username}</span>
+                                                <div className="flex gap-0.5">
+                                                    {userAlert.waitingNumbers.map((num, nIdx) => (
+                                                        <span key={nIdx} className="text-red-600 font-black text-[10px] bg-red-50 px-1 py-0.5 rounded border border-red-200">{num}</span>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {/* Close */}
+                                    <button onClick={handleCloseSuspense} className="w-6 h-6 rounded-full bg-yellow-200/80 text-yellow-700 hover:bg-yellow-300 flex items-center justify-center text-xs font-bold transition-colors shrink-0">✕</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     <main className="flex-1 overflow-hidden relative flex flex-col">
-                        <div className="flex flex-col items-center w-full max-w-5xl mx-auto h-full p-2 lg:p-4">
+                        <div className="flex flex-col items-center w-full max-w-4xl mx-auto h-full p-1 lg:p-2">
                             {/* Wrapper to center content vertically if short */}
                             <div className="flex-1 w-full flex flex-col items-center justify-center min-h-0">
 
@@ -406,7 +445,7 @@ export default function Gameplay() {
                                                 {/* My Ticket */}
                                                 <div className="flex-1 w-full flex items-center justify-center min-h-0 py-2 sm:py-4 overflow-y-auto overflow-x-hidden custom-scrollbar">
                                                     {myTicket ? (
-                                                        <div className="w-full max-w-[500px] lg:max-w-2xl flex flex-col items-center">
+                                                        <div className="w-full max-w-[380px] lg:max-w-md scale-90 flex flex-col items-center">
                                                             <div className="transform transition hover:scale-[1.01] duration-300 w-full mb-4">
                                                                 <div className="bg-white p-2 rounded-[2rem] shadow-2xl shadow-neutral-200/50 border border-neutral-100 ring-4 ring-neutral-50/50">
                                                                     <TicketPreview data={myTicket.data} drawn={drawnSet} />
@@ -453,24 +492,36 @@ export default function Gameplay() {
                 </div>
 
                 {/* RIGHT: Chat & Players (Desktop) */}
-                <div className="hidden lg:flex lg:w-80 xl:w-96 2xl:w-[420px] shrink-0 h-full border-l border-neutral-200 bg-white/90 backdrop-blur-md z-20 flex-col transition-all duration-500 ease-in-out">
-                    <div className="h-[60%] border-b border-neutral-200 relative">
-                        <ChatWidget socket={socket} messages={chat} className="h-full border-none shadow-none rounded-none bg-transparent" />
+                <div className="hidden lg:flex lg:w-96 xl:w-[450px] 2xl:w-[500px] shrink-0 h-full border-l border-neutral-200 bg-white/90 backdrop-blur-md z-20 flex-col transition-all duration-500 ease-in-out">
+
+                    {/* 1. Khu vực Chat - Chiếm 70% chiều cao */}
+                    <div className="h-[70%] border-b border-neutral-200 relative">
+                        <ChatWidget
+                            socket={socket}
+                            messages={chat}
+                            className="h-full border-none shadow-none rounded-none bg-transparent"
+                        />
                     </div>
 
-                    <div className="flex-1 flex flex-col min-h-0 bg-neutral-50/50">
+                    {/* 2. Khu vực Danh sách người chơi - Chiếm 30% còn lại */}
+                    <div className="h-[30%] flex flex-col min-h-0 bg-neutral-50/50">
+                        {/* Tiêu đề danh sách (Cố định, không cuộn) */}
                         <div className="p-3 border-b border-neutral-200 bg-white/50 flex justify-between items-center shadow-sm z-10 shrink-0">
-                            <span className="font-black text-xs uppercase tracking-wider text-neutral-500">Người Chơi ({players.length})</span>
+                            <span className="font-black text-xs uppercase tracking-wider text-neutral-500">
+                                Người Chơi ({players.length})
+                            </span>
                         </div>
-                        <div className="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-2">
+
+                        {/* Danh sách người chơi (Có nút cuộn riêng biệt) */}
+                        <div className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar p-2 space-y-2">
                             {players.map((p: any) => {
                                 const username = p.user?.username || "Unknown";
                                 const displayName = p.user?.displayName || username;
                                 const status = p.activityStatus;
 
+                                // Giữ nguyên logic hiển thị màu sắc và status cũ của bạn...
                                 let statusText = "Đang xem";
                                 let statusColor = "text-neutral-400 bg-neutral-100";
-
                                 if (status === "IN_LOBBY") { statusText = "Đang xem"; statusColor = "text-neutral-500 bg-neutral-100"; }
                                 else if (status === "SELECTING_TICKET") { statusText = "Chọn vé"; statusColor = "text-orange-600 bg-orange-50 border-orange-100"; }
                                 else if (status === "TICKET_LOCKED_WAITING") { statusText = "Sẵn sàng"; statusColor = "text-green-600 bg-green-50 border-green-100"; }
@@ -509,16 +560,16 @@ export default function Gameplay() {
                                             </div>
                                             {/* Optional: Show role if admin */}
                                             {p.role === "ADMIN" && <span className="text-[8px] text-kido-red-600 font-bold uppercase">Quản Trị Viên</span>}
-                                        {/* Transfer Host Button - only visible to admin, for non-admin players */}
-                                        {isAdmin && p.role !== "ADMIN" && (
-                                            <button
-                                                onClick={() => setTransferTarget(p)}
-                                                className="text-[9px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 hover:text-amber-800 transition-colors font-bold mt-0.5"
-                                                title={`Chuyển host cho ${p.user?.displayName || p.user?.username}`}
-                                            >
-                                                👑 Chuyển host
-                                            </button>
-                                        )}
+                                            {/* Transfer Host Button - only visible to admin, for non-admin players */}
+                                            {isAdmin && p.role !== "ADMIN" && (
+                                                <button
+                                                    onClick={() => setTransferTarget(p)}
+                                                    className="text-[9px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 hover:text-amber-800 transition-colors font-bold mt-0.5"
+                                                    title={`Chuyển host cho ${p.user?.displayName || p.user?.username}`}
+                                                >
+                                                    👑 Chuyển host
+                                                </button>
+                                            )}
                                         </div>
                                     </div>
                                 );
@@ -552,47 +603,6 @@ export default function Gameplay() {
                     💬
                     {chat.length > 0 && <span className="absolute top-0 right-0 w-4 h-4 bg-yellow-400 rounded-full border-2 border-white animate-pulse"></span>}
                 </button>
-            )}
-
-            {/* Suspense Alert */}
-            {suspenseList.length > 0 && (
-                <div className="fixed top-[88px] right-4 md:right-8 md:top-24 z-[90] flex flex-col items-end pointer-events-none w-full max-w-[320px]">
-                    <div className="pointer-events-auto bg-white/95 backdrop-blur-md text-neutral-900 w-full rounded-2xl shadow-2xl border-2 border-yellow-400 p-4 animate-in slide-in-from-right-4 fade-in duration-300">
-                        <div className="flex justify-between items-center mb-3 border-b border-neutral-100 pb-2">
-                            <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center text-lg animate-pulse">🔥</div>
-                                <div className="flex flex-col">
-                                    <h3 className="text-sm font-black uppercase text-yellow-600 leading-none">CÓ BIẾN!</h3>
-                                    <span className="text-neutral-400 font-bold text-[10px] uppercase tracking-wider">Có {suspenseList.length} người chờ kinh</span>
-                                </div>
-                            </div>
-                            <button onClick={handleCloseSuspense} className="w-8 h-8 rounded-full bg-neutral-100 text-neutral-400 hover:bg-neutral-200 hover:text-neutral-600 flex items-center justify-center text-sm font-bold transition-colors">✕</button>
-                        </div>
-
-                        <div className="space-y-2 max-h-[40vh] overflow-y-auto custom-scrollbar pr-1">
-                            {suspenseList.map((userAlert, idx) => {
-                                const username = userAlert.username;
-                                return (
-                                    <div key={idx} className="flex items-center justify-between bg-neutral-50 border border-neutral-100 p-2 rounded-xl shadow-sm">
-                                        <div className="flex items-center gap-2">
-                                            <div className="w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-neutral-900 font-black border border-neutral-100 text-xs">
-                                                {username.charAt(0).toUpperCase()}
-                                            </div>
-                                            <span className="font-bold text-sm text-neutral-800 truncate max-w-[100px]">{username}</span>
-                                        </div>
-                                        <div className="flex flex-col items-end">
-                                            <div className="flex gap-1 flex-wrap justify-end">
-                                                {userAlert.waitingNumbers.map((num, nIdx) => (
-                                                    <span key={nIdx} className="text-kido-red-600 font-black text-xs bg-red-50 px-1.5 py-0.5 rounded border border-red-100 shadow-sm">{num}</span>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                </div>
             )}
 
             {/* Modals & Alerts */}
